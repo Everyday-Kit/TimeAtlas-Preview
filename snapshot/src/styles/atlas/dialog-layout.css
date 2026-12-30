@@ -1,0 +1,58 @@
+/* Fixed modal heading, independent scrolling body; never focus a native picker. */
+.atlas-dialog,
+#city-dialog,
+#date-dialog {
+  padding: 0;
+  overflow: hidden;
+  max-height: min(85dvh, calc(100dvh - 28px));
+}
+.atlas-dialog[open],
+#city-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.atlas-dialog-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.atlas-dialog .atlas-dialog-header h2,
+#city-dialog .atlas-dialog-header h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.atlas-dialog-x {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  padding: 0;
+  border-radius: 9px;
+}
+.atlas-dialog-body {
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0 22px 22px;
+}
+#city-dialog .atlas-dialog-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#city-dialog .city-results {
+  max-height: none;
+  min-height: 0;
+  flex: 0 1 auto;
+}

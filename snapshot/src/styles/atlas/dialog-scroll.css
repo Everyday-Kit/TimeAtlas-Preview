@@ -1,0 +1,42 @@
+/* Meeting graphs align to the same content edges as the summary. */
+.atlas-meeting-graph-head,
+.atlas-meeting-graphic figcaption,
+.atlas-meeting-legend {
+  padding-inline: 0;
+}
+.atlas-meeting-timelines {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.atlas-meeting-drag-region {
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html.atlas-modal-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scroll-behavior: auto;
+}
+html.atlas-modal-open body {
+  position: fixed;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.atlas-dialog-body {
+  overscroll-behavior-y: contain;
+}
+dialog::backdrop {
+  touch-action: none;
+}
+
+/* Local midnight marks a civil-day boundary, extending beyond the colored bar. */
+.atlas-schedule-midnight {
+  stroke: #9ca3af;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}

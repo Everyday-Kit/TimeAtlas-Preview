@@ -1,0 +1,49 @@
+/* Share formats: visible descriptions instead of a nested menu. */
+.atlas-share-kinds { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; display: grid; gap: 7px; }
+.atlas-share-kinds legend { font-weight: 650; margin-bottom: 8px; padding: 0; }
+.atlas-share-choice { display: flex; align-items: center; gap: 11px; min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: var(--paper); cursor: pointer; }
+.atlas-share-choice:has(input:checked) { border-color: #477a9e; box-shadow: inset 0 0 0 1px #477a9e; }
+.atlas-share-choice:has(input:disabled) { opacity: .48; cursor: default; }
+.atlas-share-choice input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: #477a9e; }
+.atlas-share-choice-text { display: grid; gap: 3px; min-width: 0; }
+.atlas-share-choice-text strong { font-size: 14px; font-weight: 650; }
+.atlas-share-choice-text small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+#share-export-png[hidden], #share-send[hidden] { display: none !important; }
+
+/* Export uses the live card grid and its typography. */
+.atlas-png-stage .atlas-card { transition: none !important; }
+.atlas-png-stage:not(.atlas-compact) .atlas-solar { height: auto; min-height: 85px; }
+.atlas-png-stage.atlas-compact .atlas-solar { min-height: 0; height: auto; flex-wrap: wrap; gap: 3px 8px; }
+.atlas-png-stage.atlas-compact .atlas-solar:not([data-ready]):not([data-phase-ready]) { display: none; }
+.atlas-png-stage.atlas-compact .atlas-solar[data-ready] > .atlas-sky-details { flex: 0 0 auto; }
+.atlas-png-stage.atlas-compact .atlas-phase-slot { max-width: 100%; }
+.atlas-png-stage .atlas-landmark-part { white-space: normal; overflow: visible; text-overflow: clip; }
+.atlas-png-stage .atlas-landmark.has-parts .atlas-landmark-part { display: block; }
+
+/* Two compact, single-card visual choices; visible only for PNG export. */
+.atlas-png-layout { border: 0; margin: 0 0 10px; padding: 0; min-width: 0; }
+.atlas-png-layout[hidden] { display: none !important; }
+.atlas-png-layout legend { font-weight: 650; margin-bottom: 6px; padding: 0; }
+.atlas-png-layout-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.atlas-png-layout-choice { display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; padding: 6px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); cursor: pointer; }
+.atlas-png-layout-choice:has(input:checked) { border-color: #477a9e; box-shadow: inset 0 0 0 1px #477a9e; }
+.atlas-png-layout-title { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.atlas-png-layout-title input { width: 15px; height: 15px; flex: none; margin: 0; accent-color: #477a9e; }
+.atlas-png-preview { display: block; width: 100%; position: relative; isolation: isolate; overflow: hidden; height: 64px; background: #e4f0ff; color: #16395c; border-radius: 6px; }
+.atlas-png-preview.is-compact { height: 38px; margin-block: 13px; }
+.atlas-png-preview-time { position: absolute; top: 5px; left: 5px; font-size: 16px; line-height: 1; font-weight: 650; z-index: 1; }
+.atlas-png-preview-city { position: absolute; top: 5px; right: 5px; text-align: right; font-size: 9px; line-height: 1.1; z-index: 1; }
+.atlas-png-preview-city small { display: block; font-size: 7px; margin-top: 2px; }
+.atlas-png-preview-sky { position: absolute; bottom: 0; left: 0; width: 100%; height: 34px; opacity: .75; }
+.atlas-png-preview.is-compact .atlas-png-preview-sky { opacity: .2; height: 26px; }
+.atlas-png-preview-solar { position: absolute; bottom: 7px; left: 5px; z-index: 1; display: flex; flex-direction: column; font-size: 7px; font-weight: 600; line-height: 1.2; }
+.atlas-png-preview.is-compact .atlas-png-preview-solar { flex-direction: row; gap: 5px; bottom: 4px; }
+
+/* Modal footer actions stay on one line, with compact labels on narrow screens. */
+.atlas-dialog .dialog-actions, .atlas-dialog .atlas-fixed-footer, #share-dialog .atlas-settings-buttons { flex-wrap: nowrap; gap: 5px; }
+.atlas-dialog .dialog-actions .atlas-btn, .atlas-dialog .atlas-fixed-footer .atlas-btn { box-sizing: border-box; min-height: 44px; min-width: 88px; flex: 0 1 auto; padding: 10px 16px; font-size: 14px; white-space: nowrap; }
+#share-dialog .atlas-settings-buttons .atlas-btn { box-sizing: border-box; min-height: 44px; min-width: 0; flex-shrink: 1; padding: 9px 10px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 380px) {
+  .atlas-dialog .dialog-actions .atlas-btn, .atlas-dialog .atlas-fixed-footer .atlas-btn { min-width: 76px; padding-inline: 12px; }
+  #share-dialog .atlas-settings-buttons .atlas-btn { padding-inline: 5px; font-size: 11px; }
+}

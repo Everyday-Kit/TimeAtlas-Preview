@@ -1,0 +1,172 @@
+/* TimeAtlas typography: local platform fonts, stable numerals and language-aware tracking.
+   Keep the existing responsive font sizes and clock grid geometry. */
+:root {
+  --atlas-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI";
+  --atlas-cjk:
+    "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC";
+  --atlas-ui: var(--atlas-system);
+  --atlas-display: var(--atlas-ui);
+  --atlas-font: var(--atlas-ui), sans-serif;
+  --atlas-font-cn: var(--atlas-cjk), var(--atlas-system), sans-serif;
+  --atlas-display-font: var(--atlas-display), sans-serif;
+  --atlas-display-cn: var(--atlas-cjk), var(--atlas-system), sans-serif;
+}
+.atlas-main,
+.atlas-dock,
+.atlas-dialog {
+  font-family: var(--atlas-font);
+}
+html[lang="zh-CN"] :is(.atlas-main, .atlas-dock, .atlas-dialog) {
+  font-family: var(--atlas-font-cn);
+}
+html[lang="zh-CN"]
+  :is(
+    .atlas-city h2,
+    .atlas-home,
+    .atlas-landmark,
+    .atlas-meeting-quick .atlas-btn,
+    .atlas-dialog h2,
+    .atlas-dialog h3,
+    .atlas-intro .eyebrow
+  ) {
+  letter-spacing: 0;
+}
+.atlas-time > span {
+  font-family: var(--atlas-display-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+.atlas-date,
+.atlas-ruler-selected,
+.atlas-collapsed-time,
+.atlas-ruler-tick,
+.atlas-meeting-range,
+.atlas-meeting-local-range {
+  font-variant-numeric: tabular-nums;
+}
+.atlas-ruler-tick {
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.atlas-ruler-date {
+  font-weight: 600;
+}
+
+/* Bundled, unmodified SIL OFL 1.1 variable fonts. No CDN requests. */
+@font-face {
+  font-family: "Atlas Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atlas Manrope";
+  src: url("/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atlas Geist";
+  src: url("/fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root[data-atlas-typography="classic"] {
+  --atlas-ui: "Atlas Inter", var(--atlas-system);
+  --atlas-font-cn:
+    "Atlas Inter", var(--atlas-cjk), var(--atlas-system), sans-serif;
+  --atlas-display-cn: var(--atlas-font-cn);
+}
+:root[data-atlas-typography="modern"] {
+  --atlas-ui: "Atlas Inter", var(--atlas-system);
+  --atlas-display: "Atlas Manrope", var(--atlas-ui);
+  --atlas-font-cn:
+    "Atlas Inter", var(--atlas-cjk), var(--atlas-system), sans-serif;
+  --atlas-display-cn:
+    "Atlas Manrope", "Atlas Inter", var(--atlas-cjk), var(--atlas-system),
+    sans-serif;
+}
+:root[data-atlas-typography="minimal"] {
+  --atlas-ui: "Atlas Geist", var(--atlas-system);
+  --atlas-font-cn:
+    "Atlas Geist", var(--atlas-cjk), var(--atlas-system), sans-serif;
+  --atlas-display-cn: var(--atlas-font-cn);
+}
+/* Prefer the chosen Latin font for Latin glyphs and explicit local CJK fonts for Chinese. */
+html[lang="zh-CN"] {
+  --atlas-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI";
+}
+html[lang="zh-CN"] :is(.atlas-main, .atlas-dock, .atlas-dialog) {
+  font-family: var(--atlas-font-cn);
+}
+.atlas-head h1,
+.atlas-city h2,
+.atlas-typography-clock,
+.atlas-typography-city strong {
+  font-family: var(--atlas-display-font);
+}
+html[lang="zh-CN"]
+  :is(.atlas-head h1, .atlas-city h2, .atlas-typography-city strong) {
+  font-family: var(--atlas-display-cn);
+}
+.atlas-typography-options {
+  border: 0;
+  padding: 0;
+  margin: 0 0 10px;
+  min-inline-size: 0;
+}
+.atlas-typography-legend {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 5px;
+}
+.atlas-typography-options .check {
+  font-weight: 500;
+  margin: 5px 0;
+  min-height: 24px;
+}
+.atlas-typography-options input[type="radio"] {
+  width: auto;
+  flex: none;
+  accent-color: var(--brand);
+}
+.atlas-typography-preview {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+.atlas-typography-sample {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.atlas-typography-clock {
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-typography-city {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  margin-inline-start: auto;
+}
+.atlas-typography-city strong {
+  font-size: 17px;
+  font-weight: 650;
+}
+.atlas-typography-offset {
+  font-size: 12px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,234 @@
+/* Offline daily altitude chart. Geometric horizon, not the apparent rise/set threshold. */
+#sky-altitude-section[hidden],
+#sky-altitude-use[hidden] {
+  display: none !important;
+}
+#sky-altitude-section {
+  margin: 2px 0 8px;
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  --altitude-sun: #af6810;
+  --altitude-moon: #376f9e;
+}
+:root[data-theme="dark"] #sky-altitude-section {
+  --altitude-sun: #edb75e;
+  --altitude-moon: #88bce9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #sky-altitude-section {
+    --altitude-sun: #edb75e;
+    --altitude-moon: #88bce9;
+  }
+}
+.atlas-altitude-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.atlas-altitude-heading h3 {
+  font-size: 14px;
+  margin: 0;
+  font-weight: 650;
+}
+.atlas-altitude-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 12px;
+  margin: 6px 0 2px;
+}
+.atlas-altitude-legend > span::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  vertical-align: middle;
+  margin-inline-end: 5px;
+}
+.atlas-altitude-sun {
+  color: var(--altitude-sun);
+}
+.atlas-altitude-moon {
+  color: var(--altitude-moon);
+}
+#sky-altitude-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible;
+}
+#sky-altitude-chart text {
+  font-size: 9px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.atlas-altitude-below {
+  fill: currentColor;
+  opacity: 0.045;
+}
+.atlas-altitude-grid {
+  stroke: currentColor;
+  stroke-opacity: 0.13;
+  stroke-width: 0.8;
+}
+.atlas-altitude-horizon {
+  stroke: currentColor;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+.atlas-altitude-line {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.atlas-altitude-cursor {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.atlas-altitude-dot {
+  fill: currentColor;
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+.atlas-altitude-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-altitude-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.atlas-altitude-footer .hint {
+  margin: 0;
+  font-size: 11px;
+}
+#sky-altitude-use {
+  flex: none;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.astro-controls,
+.astro-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.astro-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  min-height: 32px;
+}
+.astro-tabs {
+  gap: 2px;
+  background: var(--soft);
+  padding: 3px;
+  border-radius: 12px;
+}
+.astro-tabs button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  flex: 1;
+  padding: 7px 3px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.astro-tabs button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--brand);
+  box-shadow: 0 1px 4px #1232;
+}
+#astro-panel {
+  --track-sun: #b76807;
+  --track-moon: #397aae;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] #astro-panel {
+  --track-sun: #f5be60;
+  --track-moon: #90c9fc;
+}
+.astro-plot {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  margin: auto;
+  color: inherit;
+}
+.astro-plot.polar {
+  max-width: min(340px, 42vh);
+}
+.astro-plot text {
+  font: 11px system-ui;
+  fill: currentColor;
+}
+.astro-values,
+#astro-panel .hint {
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.astro-values {
+  font-weight: 600;
+}
+#sky-dialog [hidden] {
+  display: none !important;
+}
+#sky-dialog.annual-view
+  :is(
+    #sky-summary,
+    #sky-events,
+    #sky-moon-events,
+    #sky-date,
+    #sky-phase-option,
+    #sky-solar-option
+  ) {
+  display: none;
+}
+.annual-legend {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#astro-panel select {
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 6px;
+}

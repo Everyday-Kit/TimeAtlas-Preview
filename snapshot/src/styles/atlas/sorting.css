@@ -1,0 +1,46 @@
+/* Sorting is an explicit mode; the card follows the pointer without a drag handle. */
+.atlas-sort-mode .atlas-movable {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.atlas-sort-mode .atlas-card button {
+  pointer-events: none;
+}
+.atlas-sort-mode .atlas-card:not(.atlas-movable) {
+  cursor: default;
+}
+.atlas-card.atlas-dragging {
+  pointer-events: none;
+  cursor: grabbing;
+  box-shadow: 0 12px 35px #0004;
+  opacity: 0.94;
+  will-change: transform;
+}
+.atlas-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.atlas-dialog .city-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.atlas-dialog .city-option[aria-pressed] {
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+}
+.atlas-dialog .city-option.city-selected {
+  background: var(--bg);
+  color: var(--muted);
+}
+.atlas-city-check {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+.atlas-dialog .atlas-city-check[hidden] {
+  display: block !important;
+  visibility: hidden;
+}

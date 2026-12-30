@@ -1,0 +1,37 @@
+.atlas-meeting-cities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.atlas-meeting-cities label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.atlas-meeting-cities input {
+  flex: none;
+}
+.atlas-meeting-slot {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 8px;
+}
+.atlas-meeting-slot h3 {
+  font-size: 15px;
+  margin: 0 0 3px;
+}
+.atlas-meeting-slot p {
+  font-size: 12px;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.atlas-meeting-slot .atlas-btn {
+  font-size: 12px;
+}
+#meeting-results:empty,
+#shared-notice[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,127 @@
+/* Compact cards share the landmark outline and keep the skyline behind both rows. */
+.atlas-compact {
+  row-gap: 10px;
+}
+.atlas-card {
+  container-type: inline-size;
+  row-gap: 0;
+}
+.atlas-compact .atlas-card {
+  min-height: calc(var(--card-height) / 2);
+  padding: 8px 14px;
+  gap: 2px;
+  border-radius: 14px;
+}
+.atlas-sky {
+  max-height: 100%;
+}
+.atlas-compact .atlas-card .atlas-sky {
+  bottom: 0;
+  opacity: 0.2;
+}
+.atlas-compact .atlas-card-top {
+  gap: 8px;
+}
+.atlas-compact .atlas-time {
+  font-size: clamp(32px, 11cqi, 42px);
+}
+.atlas-compact .atlas-home {
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.atlas-compact .atlas-city h2 {
+  font-size: clamp(17px, 5.6cqi, 21px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.atlas-compact .atlas-date,
+.atlas-compact .atlas-offset {
+  font-size: 12px;
+  line-height: 1.25;
+  margin-top: 2px;
+  opacity: 1;
+}
+.atlas-compact .atlas-card-actions {
+  margin-top: 0;
+}
+@container (max-width:310px) {
+  .atlas-compact .atlas-card-actions {
+    gap: 5px;
+  }
+  .atlas-compact .atlas-city h2 {
+    font-size: 16px;
+  }
+}
+
+.atlas-landmark,
+.atlas-compact .atlas-card-top {
+  text-shadow:
+    -1px -1px 0 rgb(var(--atlas-card-rgb)),
+    0 -1px 0 rgb(var(--atlas-card-rgb)),
+    1px -1px 0 rgb(var(--atlas-card-rgb)),
+    -1px 0 0 rgb(var(--atlas-card-rgb)),
+    1px 0 0 rgb(var(--atlas-card-rgb)),
+    -1px 1px 0 rgb(var(--atlas-card-rgb)),
+    0 1px 0 rgb(var(--atlas-card-rgb)),
+    1px 1px 0 rgb(var(--atlas-card-rgb)),
+    0 0 4px rgb(var(--atlas-card-rgb)),
+    0 0 7px rgb(var(--atlas-card-rgb));
+}
+
+/* Let the rows resize in flow, so a second tap can reverse the transition. */
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-cards {
+    --view-motion: 260ms cubic-bezier(0.32, 0.1, 0.2, 1);
+    --period-motion: 240ms ease-out;
+    transition: row-gap var(--view-motion);
+  }
+  .atlas-card {
+    transition:
+      min-height var(--view-motion),
+      padding-top var(--view-motion),
+      padding-bottom var(--view-motion),
+      border-radius var(--view-motion),
+      row-gap var(--view-motion),
+      background-color var(--period-motion),
+      color var(--period-motion),
+      border-color var(--period-motion);
+  }
+  .atlas-card-top {
+    transition:
+      column-gap var(--view-motion),
+      text-shadow var(--period-motion);
+  }
+  .atlas-action-group {
+    transition: font-size var(--view-motion);
+  }
+  .atlas-card-actions {
+    transition: column-gap var(--view-motion);
+  }
+  .atlas-solar {
+    transition:
+      height var(--view-motion),
+      padding-top var(--view-motion);
+  }
+  .atlas-time,
+  .atlas-city h2,
+  .atlas-home,
+  .atlas-date,
+  .atlas-offset {
+    transition:
+      font-size var(--view-motion),
+      line-height var(--view-motion),
+      margin-top var(--view-motion),
+      opacity var(--view-motion);
+  }
+  .atlas-sky {
+    transition:
+      opacity var(--view-motion),
+      bottom var(--view-motion);
+  }
+  #compact {
+    transition:
+      color 160ms,
+      background-color 160ms,
+      border-color 160ms;
+  }
+}

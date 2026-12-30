@@ -1,0 +1,59 @@
+/* Phase 5: optional skyline motion and live clock-change notices. */
+.atlas-cards {
+  position: relative;
+}
+.atlas-clock-change {
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.35;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.atlas-clock-change[hidden] {
+  display: none !important;
+}
+.atlas-outline-clouds {
+  display: none;
+}
+.atlas-animate-sky
+  .atlas-card:not([data-period="night"])
+  .atlas-outline-clouds {
+  display: inline;
+}
+@keyframes atlas-cloud-drift {
+  from {
+    transform: translateX(-5px);
+  }
+  to {
+    transform: translateX(8px);
+  }
+}
+@keyframes atlas-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-animate-sky .atlas-clouds {
+    animation: atlas-cloud-drift 11s ease-in-out infinite alternate;
+  }
+  .atlas-animate-sky .atlas-star {
+    animation: atlas-star-twinkle 2.6s ease-in-out infinite;
+  }
+  .atlas-animate-sky .atlas-star:nth-child(3n) {
+    animation-delay: -1.4s;
+    animation-duration: 3.4s;
+  }
+  .atlas-animate-sky .atlas-star:nth-child(3n + 1) {
+    animation-delay: -2.8s;
+    animation-duration: 4.2s;
+  }
+  .atlas-sky-paused .atlas-clouds,
+  .atlas-sky-paused .atlas-star {
+    animation-play-state: paused !important;
+  }
+}

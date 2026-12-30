@@ -1,0 +1,171 @@
+.atlas-settings-section {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.atlas-settings-section h3 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+.atlas-settings-section .hint {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.atlas-settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.atlas-settings-buttons .atlas-btn {
+  font-size: 13px;
+}
+.atlas-update-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: var(--paper);
+  font-size: 13px;
+}
+.atlas-update-notice[hidden] {
+  display: none !important;
+}
+.atlas-update-notice .atlas-btn {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* Avoid accidental selection during long presses and swipes. Keep the app name
+   and editable/copyable form controls selectable, including the share URL. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.atlas-title-row h1,
+input:not([type="checkbox"]):not([type="file"]),
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.atlas-card.atlas-removing {
+  pointer-events: none;
+  transform-origin: 85% 80%;
+  z-index: 2;
+}
+
+.atlas-group-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.atlas-group-bar select {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 45%;
+  min-width: 90px;
+  padding: 7px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.atlas-group-bar .atlas-btn {
+  font-size: 12px;
+  padding: 7px 10px;
+}
+.atlas-group-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.atlas-city-note {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  max-width: 190px;
+  margin-top: 3px;
+}
+.atlas-city-contacts {
+  font-size: 11px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  max-width: 190px;
+  opacity: 0.85;
+}
+.atlas-city-note:empty,
+.atlas-city-contacts:empty,
+.atlas-work-status[hidden] {
+  display: none !important;
+}
+.atlas-work-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+.atlas-work-status:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--status-color, #888);
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  flex: none;
+}
+.atlas-work-status[data-status="work"] {
+  --status-color: #24df70;
+}
+.atlas-work-status[data-status="contact"] {
+  --status-color: #ffc43d;
+}
+.atlas-work-status[data-status="rest"] {
+  --status-color: #ff626d;
+}
+.atlas-work-status[data-status="off"] {
+  --status-color: #b8c5d6;
+}
+.atlas-time-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.atlas-time-pair .field {
+  min-width: 0;
+}
+.atlas-weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.atlas-weekdays label {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 12px;
+}
+.atlas-weekdays input {
+  width: auto;
+}
+@media (max-width: 390px) {
+  .atlas-group-bar {
+    gap: 5px;
+  }
+  .atlas-group-bar .atlas-btn {
+    padding-inline: 7px;
+  }
+  .atlas-group-label {
+    display: none;
+  }
+}

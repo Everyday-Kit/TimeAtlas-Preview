@@ -1,0 +1,105 @@
+/* Keep the central playback control centered, even on narrow displays. */
+.atlas-ruler-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px minmax(
+      0,
+      1fr
+    ) minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+}
+.atlas-ruler-controls button {
+  min-width: 0;
+  padding-inline: 3px;
+  white-space: normal;
+  line-height: 1.2;
+}
+.atlas-ruler-controls #play-time {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 4px;
+}
+/* Playback changes the icon, not the button palette. */
+.atlas-play-btn[aria-pressed="false"] .atlas-pause-icon,
+.atlas-play-btn[aria-pressed="true"] .atlas-play-icon {
+  display: none !important;
+}
+.atlas-play-btn[aria-pressed="true"] .atlas-pause-icon,
+.atlas-play-btn[aria-pressed="false"] .atlas-play-icon {
+  display: inline;
+}
+#sky-moon-events {
+  margin-bottom: 8px;
+}
+@media (max-width: 360px) {
+  .atlas-ruler-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px minmax(
+        0,
+        1fr
+      ) minmax(0, 1fr);
+    gap: 4px;
+  }
+  .atlas-ruler-controls button {
+    font-size: 11px;
+  }
+}
+
+.atlas-release-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.atlas-release-meta .hint {
+  margin: 0;
+}
+.atlas-release-meta #atlas-package-size {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Playback must preserve the ordinary card layout and all visible data.
+   Suppress scroll anchoring, not the dynamic information. */
+.atlas-playing {
+  overflow-anchor: none;
+}
+.atlas-playing .atlas-date {
+  flex-wrap: wrap;
+}
+.atlas-playing .atlas-card .atlas-date-text,
+.atlas-playing .atlas-card .atlas-offset {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.atlas-playing .atlas-home-time-offset {
+  min-width: 0;
+  white-space: normal;
+}
+.atlas-playing .atlas-home-offset-amount {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.atlas-playing .atlas-clock-line:has(.atlas-home-time-offset:not([hidden])) {
+  flex-wrap: wrap;
+}
+.atlas-playing
+  .atlas-clock-line:has(> .atlas-time > small:not(:empty)):has(
+    > .atlas-home-time-offset:not([hidden])
+  ) {
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+}
+.atlas-playing .atlas-card .atlas-city {
+  min-width: 0;
+}
+.atlas-playing .atlas-card-top {
+  flex-wrap: wrap;
+}
+.atlas-playing .atlas-card-top > .atlas-city {
+  flex: 1 1 min-content;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "time-atlas",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit && tsc -p tsconfig.worker.json",
+    "test": "node --import tsx --test tests/unit/*.test.*",
+    "build": "vite build && node scripts/release.mjs && node scripts/verify.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "prettier": "3.8.1",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
+  }
+}

@@ -1,0 +1,191 @@
+.atlas-date {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  line-height: 1.25;
+  min-height: 1.25em;
+}
+.atlas-day-relation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  block-size: 12.5px;
+  padding: 0 3px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px currentColor;
+  border-radius: 4px;
+  white-space: nowrap;
+  text-shadow: none;
+  flex: 0 0 auto;
+}
+.atlas-day-relation[hidden],
+#collapsed-time[hidden] {
+  display: none !important;
+}
+.atlas-ruler {
+  height: 80px;
+  margin-top: 3px;
+}
+.atlas-ruler-selected {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid #e97931;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.atlas-ruler:after {
+  height: 34px;
+}
+.atlas-dock-head #dock-toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: var(--atlas-dock-control-height);
+  flex: none;
+}
+#dock-toggle[aria-expanded="false"] svg {
+  transform: rotate(180deg);
+}
+.atlas-collapsed-time {
+  font-weight: 650;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.atlas-dock-collapsed #step,
+.atlas-dock-collapsed #live-label {
+  display: none;
+}
+.atlas-dock-collapsed {
+  padding-top: 8px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.atlas-main {
+  padding-bottom: calc(var(--atlas-dock-height, 210px) + 24px);
+}
+@media (max-width: 390px) {
+  .atlas-dock-head {
+    gap: 4px;
+  }
+  .atlas-dock-head #dock-date {
+    font-size: 10px;
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .atlas-dock-head #dock-toggle {
+    width: 28px;
+  }
+}
+@media (max-width: 360px) {
+  .atlas-dock-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .atlas-dock-head #dock-date {
+    max-width: none;
+  }
+  .atlas-dock-collapsed .atlas-dock-head {
+    flex-wrap: nowrap;
+  }
+}
+
+/* The dock remains in flow while its intrinsic height changes. */
+#dock-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.atlas-dock-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.atlas-dock-collapsed #dock-panel {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+#dock-panel .atlas-ruler:focus-visible {
+  outline-offset: -2px;
+}
+#dock-date {
+  font-variant-numeric: tabular-nums;
+}
+.atlas-dock-head #dock-date {
+  max-width: none;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+.atlas-dock-head {
+  flex-wrap: wrap;
+}
+.atlas-dock-head .atlas-live {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+.atlas-dock-head #dock-date {
+  flex: none;
+}
+@media (max-width: 390px) {
+  .atlas-dock-head {
+    gap: 4px;
+  }
+  .atlas-dock-head #dock-date {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .atlas-dock-collapsed #dock-date {
+    font-size: 12px;
+  }
+  .atlas-dock-head .atlas-live {
+    font-size: 10px;
+  }
+  .atlas-collapsed-time {
+    font-size: 13px;
+  }
+}
+@media (max-width: 330px) {
+  .atlas-dock-head {
+    flex-wrap: wrap;
+  }
+  .atlas-dock-collapsed .atlas-dock-head {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-dock.atlas-dock-animated {
+    transition:
+      padding-top 260ms cubic-bezier(0.32, 0.1, 0.2, 1),
+      padding-bottom 260ms cubic-bezier(0.32, 0.1, 0.2, 1);
+  }
+  .atlas-dock-animated #dock-panel {
+    transition:
+      grid-template-rows 260ms cubic-bezier(0.32, 0.1, 0.2, 1),
+      opacity 200ms ease,
+      visibility 260ms;
+  }
+  .atlas-dock-animated #dock-toggle svg {
+    transition: transform 260ms cubic-bezier(0.32, 0.1, 0.2, 1);
+  }
+}

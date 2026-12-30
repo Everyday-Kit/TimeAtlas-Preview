@@ -1,0 +1,315 @@
+.atlas-duration-field {
+  min-width: 0;
+  padding: 0;
+  margin: 14px 0;
+  border: 0;
+}
+.atlas-duration-field legend {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.atlas-duration-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  isolation: isolate;
+}
+.atlas-duration-options label {
+  position: relative;
+  display: block;
+  text-align: center;
+  cursor: pointer;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-sizing: border-box;
+}
+.atlas-duration-options label + label {
+  margin-left: -1px;
+}
+.atlas-duration-options label:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.atlas-duration-options label:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.atlas-duration-options label:has(input:checked) {
+  background: #174bd1;
+  border-color: #174bd1;
+  z-index: 1;
+}
+.atlas-duration-options input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  clip-path: inset(50%);
+  padding: 0;
+  margin: 0;
+}
+.atlas-duration-options label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.atlas-duration-options input:checked + span {
+  background: transparent;
+  color: #fff;
+}
+.atlas-duration-options input:focus-visible + span {
+  outline: 2px solid var(--brand);
+  outline-offset: -3px;
+}
+.atlas-meeting-slider {
+  margin: 16px 0 8px;
+  min-width: 0;
+}
+.atlas-meeting-slider-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.atlas-meeting-slider-heading output {
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-dialog #meeting-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  margin: 5px 0 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.atlas-dialog #meeting-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.atlas-dialog #meeting-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 23px;
+  height: 23px;
+  margin-top: -9px;
+  border: 2px solid #174bd1;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 4px #0002;
+}
+.atlas-dialog #meeting-slider::-moz-range-track,
+.atlas-dialog #meeting-slider::-moz-range-progress {
+  height: 5px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.atlas-dialog #meeting-slider::-moz-range-thumb {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #174bd1;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 4px #0002;
+}
+.atlas-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.atlas-dialog #meeting-slider:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.atlas-duration-options label:has(input:focus-visible) {
+  z-index: 2;
+}
+.atlas-duration-options label > span {
+  border-radius: inherit;
+}
+#meeting-preview-status:empty,
+#meeting-status:empty {
+  display: none;
+}
+#meeting-preview {
+  margin-bottom: 14px;
+}
+#meeting-preview .atlas-meeting-slot {
+  margin-top: 6px;
+}
+#meeting-run {
+  width: 100%;
+}
+@media (max-width: 360px) {
+  .atlas-dialog-header {
+    padding: 12px 14px 10px;
+  }
+  .atlas-dialog-body {
+    padding: 0 16px 16px;
+  }
+}
+@media (max-height: 480px) {
+  .atlas-dialog-header {
+    padding: 9px 14px;
+  }
+  .atlas-dialog .atlas-dialog-header h2 {
+    font-size: 19px;
+  }
+  .atlas-dialog-body {
+    padding-bottom: 14px;
+  }
+}
+
+/* Optional single-line metadata and start-time shortcuts. */
+.atlas-meta-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.atlas-char-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.atlas-meeting-meta input {
+  min-width: 0;
+}
+.atlas-meeting-align {
+  margin: 0 0 12px;
+}
+.atlas-meeting-quick {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(32px, 1fr));
+  gap: 3px;
+  margin: 6px 0 2px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.atlas-meeting-quick .atlas-btn {
+  padding: 0 1px;
+  min-width: 0;
+  height: 28px;
+  font-size: 10px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+}
+#shared-meeting-title,
+#shared-meeting-description {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#shared-meeting-description[hidden] {
+  display: none !important;
+}
+
+/* Keep every meeting row at a stable height while the slider moves. */
+.atlas-meeting-graph-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px;
+}
+.atlas-meeting-city-label {
+  min-width: 0;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atlas-meeting-city-label strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atlas-meeting-local-details {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.atlas-meeting-date-tag {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+  text-align: right;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-meeting-graph-head .atlas-meeting-local-range {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  line-height: 1.25;
+  margin: 0;
+  text-align: right;
+  flex: none;
+}
+@media (max-width: 360px) {
+  .atlas-meeting-graph-head {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .atlas-meeting-local-details {
+    gap: 4px;
+  }
+  .atlas-meeting-date-tag {
+    font-size: 9px;
+  }
+}
+.atlas-meeting-quick .atlas-btn:disabled {
+  color: var(--muted);
+  background: var(--bg);
+  border-color: var(--line);
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.atlas-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 18px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+.atlas-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.atlas-footer-version {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

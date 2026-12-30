@@ -1,0 +1,136 @@
+/* Keep the first group card clear of the fixed dialog heading. */
+#group-dialog .atlas-dialog-body {
+  padding-top: 14px;
+}
+
+/* A real, readable home symbol in both card layouts. */
+.atlas-home:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.atlas-home:empty {
+  display: none;
+}
+.atlas-home .atlas-home-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  display: block;
+}
+.atlas-compact .atlas-home .atlas-home-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+/* Optional calendar duration shares the meeting radio-group styling. */
+.atlas-share-duration-options {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.atlas-share-duration-options label > span {
+  font-size: 13px;
+}
+.atlas-share-duration-options label > span > span {
+  display: initial;
+}
+html[lang="zh-CN"] .atlas-share-duration-options .en {
+  display: none;
+}
+html:not([lang="zh-CN"]) .atlas-share-duration-options .zh {
+  display: none;
+}
+.atlas-share-duration-summary {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+  margin: 12px 0;
+}
+#share-duration-field[hidden],
+#share-duration-summary[hidden],
+#share-calendar[hidden] {
+  display: none !important;
+}
+
+/* Phase 1: quick orientation and switching. */
+.atlas-time-offset,
+.atlas-collapsed-offset {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.atlas-time-offset {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  max-width: calc(50% - 44px);
+  height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--paper);
+  pointer-events: none;
+  text-align: left;
+}
+.atlas-collapsed-offset {
+  margin: 5px 0 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 430px) {
+  .atlas-time-offset {
+    font-size: 10px;
+    max-width: calc(50% - 40px);
+  }
+}
+.atlas-time-offset:not([hidden]) {
+  padding-right: 3px;
+}
+.atlas-time-offset[data-direction="future"],
+.atlas-collapsed-offset[data-direction="future"] {
+  color: var(--brand);
+}
+.atlas-time-offset[data-direction="past"],
+.atlas-collapsed-offset[data-direction="past"] {
+  color: var(--ink);
+}
+#atlas-time-offset[hidden],
+#atlas-collapsed-offset[hidden],
+#group-tabs[hidden],
+#group-select[hidden] {
+  display: none !important;
+}
+.atlas-group-tabs {
+  display: flex;
+  flex: 1 1 170px;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.atlas-group-tab {
+  flex: 0 0 auto;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atlas-group-tab[aria-pressed="true"] {
+  background: #174bd1;
+  border-color: #174bd1;
+  color: #fff;
+}
+.atlas-city-section-title {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  margin: 8px 2px 2px;
+}
+.atlas-city-section-title:first-child {
+  margin-top: 0;
+}

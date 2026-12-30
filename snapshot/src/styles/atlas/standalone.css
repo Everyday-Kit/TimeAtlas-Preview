@@ -1,0 +1,134 @@
+/* Shared links and Safari web app windows use a single title row inside the safe area. */
+.atlas-standalone .atlas-main {
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
+  padding-left: max(28px, env(safe-area-inset-left, 0px));
+  padding-right: max(28px, env(safe-area-inset-right, 0px));
+}
+.atlas-standalone .atlas-head {
+  margin-top: 0;
+  align-items: stretch;
+}
+.atlas-standalone .atlas-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.atlas-standalone .atlas-title-row h1 {
+  margin: 0;
+}
+.atlas-standalone #atlas-preferences {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  font-size: 14px;
+}
+.atlas-standalone .control {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+}
+@media (min-width: 701px) {
+  .atlas-standalone .atlas-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    row-gap: 0;
+  }
+  .atlas-standalone .atlas-intro {
+    display: contents;
+  }
+  .atlas-standalone .eyebrow,
+  .atlas-standalone .atlas-title-row {
+    grid-column: 1/-1;
+  }
+  .atlas-standalone .atlas-actions {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 700px) {
+  .atlas-standalone .atlas-main {
+    padding-left: max(15px, env(safe-area-inset-left, 0px));
+    padding-right: max(15px, env(safe-area-inset-right, 0px));
+  }
+  .atlas-standalone .atlas-title-row h1 {
+    font-size: clamp(28px, 9vw, 36px);
+  }
+}
+
+#share-status:not(:empty) {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 9px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
+  font-size: 14px;
+}
+#share-url {
+  resize: none;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+/* Phase 1: compact app header, date relations and a collapsible time dock. */
+.atlas-standalone .atlas-intro > .eyebrow,
+.atlas-standalone .atlas-intro > p {
+  display: none;
+}
+.atlas-standalone .atlas-head {
+  margin-bottom: 16px;
+  gap: 10px;
+}
+.atlas-standalone .atlas-title-row {
+  margin: 0;
+}
+.atlas-standalone .atlas-main {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+.atlas-standalone > footer {
+  display: none;
+}
+@media (min-width: 701px) {
+  .atlas-standalone .atlas-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .atlas-standalone .atlas-title-row {
+    grid-column: 1;
+    gap: 16px;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 920px),
+  (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
+  .atlas-actions {
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 8px;
+  }
+  .atlas-actions .atlas-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 0;
+    height: 44px;
+  }
+  .atlas-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .atlas-standalone .atlas-head {
+    display: flex;
+    flex-direction: column;
+  }
+}

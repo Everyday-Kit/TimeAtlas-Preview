@@ -1,0 +1,174 @@
+/* Meeting schedule visualization */
+.atlas-meeting-graphic {
+  margin: 7px 0;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.atlas-meeting-legend {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.atlas-meeting-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.atlas-meeting-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  box-sizing: border-box;
+  flex: 0 0 10px;
+}
+.atlas-schedule-work {
+  fill: #55a982;
+  background: #55a982;
+}
+.atlas-schedule-contact {
+  fill: #e9b45f;
+  background: #e9b45f;
+}
+.atlas-schedule-rest {
+  fill: #b8bec9;
+  background: #b8bec9;
+}
+.atlas-schedule-off {
+  fill: #000;
+  background: #000;
+}
+.atlas-schedule-meeting {
+  fill: #2463eb;
+  fill-opacity: 0.12;
+  stroke: #2463eb;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.atlas-meeting-legend .atlas-schedule-meeting {
+  border: 2px solid #2463eb;
+  background: transparent;
+}
+.atlas-meeting-graph-row {
+  min-width: 0;
+}
+.atlas-meeting-graph-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 12px;
+}
+.atlas-meeting-graph-row svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.atlas-schedule-label {
+  font-size: 10px;
+  fill: currentColor;
+}
+.atlas-schedule-tick {
+  stroke: currentColor;
+  opacity: 0.45;
+}
+.atlas-meeting-graphic figcaption {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* One common axis, local row labels, legend beneath. */
+.atlas-meeting-graphic {
+  margin: 7px 0;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.atlas-meeting-axis {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.atlas-meeting-graph-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 12px;
+  padding-inline: 3.5%;
+  overflow-wrap: anywhere;
+}
+.atlas-meeting-graph-head strong,
+.atlas-meeting-graph-head span {
+  min-width: 0;
+}
+.atlas-meeting-graph-head span {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-left: auto;
+}
+.atlas-schedule-grid {
+  stroke: currentColor;
+  stroke-opacity: 0.46;
+  stroke-width: 0.85;
+  stroke-dasharray: 1.5 1.5;
+  pointer-events: none;
+}
+.atlas-schedule-meeting {
+  fill: #3b82f6;
+  fill-opacity: 0.22;
+  stroke: #3b82f6;
+  stroke-width: 1.8;
+}
+.atlas-meeting-legend {
+  padding-inline: 1%;
+  margin-top: 2px;
+}
+@media (max-width: 360px) {
+  .atlas-meeting-legend {
+    font-size: 9px;
+    gap: 3px;
+  }
+  .atlas-meeting-legend span {
+    gap: 2px;
+  }
+  .atlas-meeting-legend i {
+    width: 9px;
+    height: 9px;
+    flex-basis: 9px;
+  }
+}
+.atlas-meeting-graphic figcaption {
+  padding-inline: 3.5%;
+}
+.atlas-schedule-work {
+  fill: #369b6c;
+  background: #369b6c;
+}
+.atlas-schedule-contact {
+  fill: #d6a04b;
+  background: #d6a04b;
+}
+.atlas-schedule-rest {
+  fill: #9ca3af;
+  background: #9ca3af;
+}
+.atlas-schedule-off {
+  fill: #000;
+  background: #000;
+}
+.atlas-meeting-legend .atlas-schedule-meeting {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.22);
+}

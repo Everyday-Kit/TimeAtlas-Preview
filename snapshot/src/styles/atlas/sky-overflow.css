@@ -1,0 +1,18 @@
+/* Keep the visual sky open above its illustration bounds; the card itself
+   still clips overflow. Mode offset is independent of live time scrubbing. */
+.atlas-card[data-solar] .atlas-outline {
+  overflow: visible;
+}
+.atlas-card[data-solar] .atlas-celestial-offset {
+  transform: translateY(-21px);
+  transition: transform var(--view-motion);
+}
+.atlas-compact .atlas-card[data-solar] .atlas-celestial-offset {
+  transform: translateY(0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-card[data-solar] .atlas-celestial-offset {
+    transition: none;
+  }
+}

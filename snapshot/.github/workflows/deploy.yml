@@ -1,0 +1,72 @@
+name: Publish TimeAtlas
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full_validation:
+        description: Full browser regression and live offline audit before/after publish
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    with:
+      full_validation: ${{ inputs.full_validation == true }}
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    concurrency:
+      group: timeatlas-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Reject superseded builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deploy
+  audit:
+    if: ${{ inputs.full_validation == true }}
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: site
+      - name: Verify exact artifact and live offline launch
+        run: |
+          mkdir dist && tar -xf site/artifact.tar -C dist
+          npm ci
+          node scripts/verify.mjs
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          for i in 1 2 3 4; do
+            if python tests/browser/live.py; then break; fi
+            if [ "$i" = 4 ]; then exit 1; fi
+            sleep 15
+          done
+          python tests/browser/distribution.py . https://everyday-kit.github.io/TimeAtlas/

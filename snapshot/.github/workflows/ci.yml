@@ -1,0 +1,70 @@
+name: TimeAtlas checks
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      full_validation:
+        description: Run the complete browser regression suite
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: timeatlas-verify-${{ github.ref }}-${{ inputs.full_validation && 'full' || 'quick' }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: python -m pip install playwright==1.62.0
+      - name: Quick Chromium smoke test
+        if: ${{ !inputs.full_validation }}
+        env:
+          TIMEATLAS_SMOKE_ONLY: '1'
+        run: |
+          # Reuse Chrome on the hosted runner; avoid downloading another browser.
+          if chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser); then
+            export CHROMIUM="$chrome"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+          python tests/browser/interaction.py
+      - name: Install full browser environment
+        if: inputs.full_validation
+        run: python -m playwright install --with-deps chromium webkit
+      - name: Full browser regression
+        if: inputs.full_validation
+        run: |
+          python tests/browser/interaction.py
+          python tests/browser/ui.py .
+          python tests/browser/acceptance.py .
+          python tests/browser/recovery.py .
+          python tests/browser/update.py .
+          python tests/browser/solar.py .
+          python tests/browser/daylight.py .
+          python tests/browser/card_interactions.py .
+          python tests/browser/card_bench.py .
+          python tests/browser/playback.py .
+          python tests/browser/distribution.py .
+          python tests/browser/migration.py .
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist

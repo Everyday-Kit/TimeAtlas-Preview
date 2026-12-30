@@ -1,0 +1,69 @@
+/* Size the pair with the same tabular numerals and font as the UTC label. */
+.atlas-action-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  flex: none;
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-action-group::before {
+  content: "UTC+08:00";
+  visibility: hidden;
+  white-space: nowrap;
+  grid-area: 1/1/2/3;
+}
+.atlas-action-group button {
+  grid-area: 1/1;
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  background: rgba(var(--atlas-card-rgb), 0.9);
+  color: inherit;
+}
+.atlas-action-group .modify {
+  grid-column: 2;
+  justify-self: end;
+}
+.atlas-action-group svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+/* Split the expanded hit areas at the center, so neighboring actions never overlap. */
+.atlas-action-group button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
+}
+.atlas-action-group .modify::after {
+  right: auto;
+  left: 50%;
+}
+.atlas-compact .atlas-action-group button::after {
+  top: calc(50% - 1px);
+}
+.atlas-action-group button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: 2px;
+}
+.atlas-action-group button:active {
+  background: rgb(var(--atlas-card-rgb));
+}
+.atlas-compact .atlas-action-group {
+  font-size: 12px;
+}

@@ -1,0 +1,174 @@
+/* Solar samples are already interpolated at the selected instant. */
+.atlas-card[data-solar] {
+  --period-motion: 0s;
+}
+/* Inherit the card's actual ink (including any in-flight transition).
+   Do not interpolate a separate illustration color. */
+.atlas-card .atlas-sky {
+  color: inherit !important;
+  opacity: 0.75;
+}
+.atlas-card
+  .atlas-sky
+  :is(
+    .atlas-day-art,
+    .atlas-dawn-art,
+    .atlas-dusk-art,
+    .atlas-night-art,
+    .atlas-sky-moon
+  ) {
+  color: inherit !important;
+}
+.atlas-card[data-solar] .atlas-clouds {
+  opacity: var(--sky-cloud) !important;
+}
+.atlas-phase {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+/* Actual solar/lunar objects are created only after ephemeris calculation. */
+.atlas-card[data-solar] .atlas-sky :is(.atlas-day-art, .atlas-night-art) {
+  display: inline !important;
+}
+.atlas-card[data-solar] .atlas-sky-moon path {
+  stroke: none;
+}
+.atlas-card[data-solar] .atlas-sky {
+  opacity: 0.75;
+}
+.atlas-compact .atlas-card .atlas-sky,
+.atlas-compact .atlas-card[data-solar] .atlas-sky {
+  opacity: 0.2;
+}
+#sky-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+}
+#sky-summary .atlas-phase {
+  width: 34px;
+  height: 34px;
+}
+#sky-summary span {
+  color: var(--muted);
+  font-size: 14px;
+}
+#sky-events,
+#sky-moon-events {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+#sky-events:empty,
+#sky-moon-events:empty,
+#sky-summary:empty,
+#sky-result:empty {
+  display: none;
+}
+#sky-events > *,
+#sky-moon-events > * {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+#sky-events dd,
+#sky-moon-events dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  margin: 0;
+}
+#sky-location {
+  margin-top: 16px;
+}
+#sky-dialog .hint {
+  line-height: 1.55;
+}
+#sky-dialog .atlas-dialog-body {
+  padding-top: 12px;
+}
+
+/* Keep the expanded astronomy area stable while data loads. On the home
+   clock the optional phase follows sunset; compact cards use a single row. */
+.atlas-solar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  max-width: 100%;
+  height: 85px;
+  min-height: 44px;
+  padding-top: 9px;
+  box-sizing: border-box;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.atlas-solar > button {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  border-radius: 4px;
+  background: rgba(var(--atlas-card-rgb), 0.92);
+  box-shadow: 0 0 4px 2px rgba(var(--atlas-card-rgb), 0.9);
+  appearance: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.atlas-show-solar .atlas-solar[data-ready] > .atlas-sky-details,
+.atlas-show-phase .atlas-solar-home[data-phase-ready] > .atlas-phase-slot {
+  display: flex;
+}
+.atlas-solar > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.atlas-solar > button:hover {
+  box-shadow: 0 0 0 1px currentColor;
+}
+.atlas-solar svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+@media (max-width: 360px) {
+  .atlas-solar {
+    height: 76px;
+  }
+}
+.atlas-compact:not(.atlas-show-solar) .atlas-solar:not(.atlas-solar-home),
+.atlas-compact:not(.atlas-show-solar):not(.atlas-show-phase) .atlas-solar {
+  display: none;
+}
+.atlas-compact .atlas-solar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  height: auto;
+  min-height: 19px;
+  padding-top: 1px;
+  gap: 3px 12px;
+  font-size: 11px;
+}
+.atlas-compact .atlas-solar > button {
+  gap: 3px;
+}
+.atlas-compact .atlas-solar svg {
+  width: 14px;
+  height: 14px;
+}

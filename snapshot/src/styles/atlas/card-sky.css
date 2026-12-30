@@ -1,0 +1,115 @@
+/* Sky layers follow the selected city's local clock period. */
+.atlas-clouds {
+  opacity: 0.48;
+}
+.atlas-day-art {
+  opacity: 0.85;
+  color: #a16e27;
+}
+.atlas-night-art,
+.atlas-dusk-art {
+  display: none;
+}
+.atlas-card[data-period="night"] .atlas-day-art {
+  display: none;
+}
+.atlas-card[data-period="night"] .atlas-night-art {
+  display: inline;
+  color: #deedff;
+  opacity: 0.92;
+}
+.atlas-card[data-period="night"] .atlas-clouds {
+  opacity: 0.18;
+}
+.atlas-card[data-period="dusk"] .atlas-dusk-art {
+  display: inline;
+  opacity: 0.64;
+}
+.atlas-card[data-period="dusk"] .atlas-day-art {
+  color: #b56d37;
+}
+.atlas-card[data-period="dusk"] .atlas-clouds {
+  opacity: 0.67;
+}
+.atlas-dialog .atlas-danger {
+  color: #b03a36;
+}
+:root[data-theme="dark"] .atlas-dialog .atlas-danger {
+  color: #ffaca6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .atlas-dialog .atlas-danger {
+    color: #ffaca6;
+  }
+}
+
+/* Landmark separators are preferred line breaks, never visible punctuation. */
+.atlas-landmark-part {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atlas-landmark.has-parts {
+  display: block;
+  overflow: visible;
+}
+
+/* Outline skylines have separate, mutually exclusive local-time sky layers. */
+.atlas-outline .atlas-dusk-art {
+  color: #b56d37;
+  opacity: 0.9;
+}
+.atlas-card[data-period="dusk"] .atlas-outline .atlas-day-art {
+  display: none;
+}
+.atlas-outline .atlas-outline-buildings {
+  opacity: 1;
+}
+
+/* Four local-clock periods, including distinct warm sunrise and sunset palettes. */
+.atlas-card[data-period="dawn"] {
+  --atlas-card-rgb: 247, 233, 201;
+  color: #624b2d;
+  border-color: #e5d4aa;
+}
+.atlas-card[data-period="dawn"] .atlas-sky {
+  color: #947244;
+}
+.atlas-dawn-art {
+  display: none;
+  color: #bb8b35;
+  opacity: 0.95;
+}
+.atlas-card[data-period="dawn"] .atlas-dawn-art {
+  display: inline;
+}
+.atlas-card[data-period="dawn"] .atlas-day-art,
+.atlas-card[data-period="dusk"] .atlas-day-art {
+  display: none;
+}
+.atlas-card[data-period="dawn"] .atlas-clouds {
+  opacity: 0.55;
+}
+.atlas-card[data-period="dusk"] .atlas-dusk-art {
+  color: #b56d37;
+  opacity: 0.95;
+}
+:root[data-theme="dark"] .atlas-card[data-period="dawn"] {
+  --atlas-card-rgb: 77, 64, 43;
+  color: #fff0cf;
+  border-color: #826c48;
+}
+:root[data-theme="dark"] .atlas-card[data-period="dawn"] .atlas-sky {
+  color: #e5c68f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .atlas-card[data-period="dawn"] {
+    --atlas-card-rgb: 77, 64, 43;
+    color: #fff0cf;
+    border-color: #826c48;
+  }
+  :root:not([data-theme]) .atlas-card[data-period="dawn"] .atlas-sky {
+    color: #e5c68f;
+  }
+}

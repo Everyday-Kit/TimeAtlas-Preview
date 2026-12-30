@@ -1,0 +1,43 @@
+/* Day-period changes retarget CSS transitions from their current value during
+   fast ruler scrubs. Clock digits and date values still update immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-card .atlas-landmark {
+    transition: text-shadow var(--period-motion);
+  }
+  .atlas-card .atlas-action-group button {
+    transition: background-color var(--period-motion);
+  }
+  .atlas-card .atlas-zone-paper {
+    transition: fill var(--period-motion);
+  }
+  .atlas-card .atlas-clouds {
+    transition: opacity var(--period-motion);
+  }
+  /* Keep sky layers mounted so their opacity can crossfade instead of snapping
+    at display:none; the exact same final palette and visibility are retained. */
+  .atlas-card
+    .atlas-sky
+    :is(.atlas-day-art, .atlas-dawn-art, .atlas-dusk-art, .atlas-night-art) {
+    display: inline;
+    opacity: 0;
+    transition: opacity var(--period-motion);
+  }
+  .atlas-card:is([data-period="day"], :not([data-period]))
+    .atlas-sky
+    .atlas-day-art {
+    opacity: 0.85;
+  }
+  .atlas-card[data-period="dusk"] .atlas-outline .atlas-day-art {
+    display: inline;
+    opacity: 0;
+  }
+  .atlas-card[data-period="dawn"] .atlas-sky .atlas-dawn-art {
+    opacity: 0.95;
+  }
+  .atlas-card[data-period="dusk"] .atlas-sky .atlas-dusk-art {
+    opacity: 0.95;
+  }
+  .atlas-card[data-period="night"] .atlas-sky .atlas-night-art {
+    opacity: 0.92;
+  }
+}

@@ -1,0 +1,52 @@
+/* Shared fixed times are immutable in the viewer; retain only presentation
+   and forwarding controls. Group-only links remain interactive. */
+.atlas-locked-share
+  .atlas-actions
+  :is(#settings, #sort, #add, #groups-toggle, #profiles-open, #meeting-open),
+.atlas-locked-share #group-bar,
+.atlas-locked-share .atlas-dock,
+.atlas-locked-share .atlas-action-group {
+  display: none !important;
+}
+.atlas-locked-share .atlas-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+.atlas-locked-share .atlas-main {
+  padding-bottom: 24px;
+}
+.atlas-shared-meeting {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.atlas-shared-meeting[hidden],
+.atlas-shared-meeting button[hidden],
+.atlas-meeting-end[hidden] {
+  display: none !important;
+}
+.atlas-shared-meeting h2 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.atlas-shared-meeting p {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.atlas-meeting-end {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+
+.atlas-preferred-slot {
+  border-color: var(--brand);
+}
+.atlas-meeting-section-title {
+  font-size: 15px;
+  margin: 16px 0 6px;
+}

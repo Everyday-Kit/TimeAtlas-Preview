@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "TimeAtlas Preview",
+  "short_name": "Atlas Preview",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "./icons/time-atlas-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/time-atlas-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

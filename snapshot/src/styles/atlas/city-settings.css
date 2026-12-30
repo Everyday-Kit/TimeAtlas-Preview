@@ -1,0 +1,187 @@
+/* Compact paired clock preferences, including narrow mobile dialogs. */
+.atlas-clock-settings-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+.atlas-clock-settings-pair .field {
+  min-width: 0;
+}
+.atlas-clock-settings-pair select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#home-source[hidden],
+#home-browser[hidden],
+#home-location[hidden],
+#city-manual[hidden] {
+  display: none !important;
+}
+.atlas-home-source-panel {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.atlas-home-source-panel p {
+  margin: 0;
+}
+.atlas-home-source-panel #home-locate {
+  justify-self: start;
+}
+#city-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* Independent scroll regions and opaque modal footers. */
+#settings-dialog {
+  height: min(680px, 85dvh, calc(100dvh - 28px));
+}
+#settings-dialog .atlas-dialog-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+#settings-dialog .atlas-fixed-footer,
+#city-dialog .atlas-fixed-footer {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 10px 20px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+#city-dialog .atlas-dialog-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 20px;
+  gap: 10px;
+}
+#city-dialog #home-source {
+  margin: 0;
+  flex: 0 0 auto;
+}
+#city-dialog .atlas-home-source-panel {
+  gap: 6px;
+  padding: 12px;
+}
+#city-dialog .atlas-home-source-panel .hint {
+  line-height: 1.4;
+}
+#city-dialog #home-browser-zone {
+  font-size: 15px;
+}
+#city-dialog #home-browser-city {
+  font-size: 16px;
+}
+#city-dialog #home-nearby {
+  display: grid;
+  gap: 4px;
+}
+#city-dialog #home-nearby .city-option {
+  padding: 8px;
+  min-height: 38px;
+}
+#city-dialog #home-location-result {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#city-dialog #home-location-result:empty {
+  display: none;
+}
+#city-dialog #city-manual {
+  flex: 0 0 auto;
+}
+#city-dialog .city-results {
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+@media (max-width: 360px) {
+  #city-dialog .atlas-dialog-body,
+  #settings-dialog .atlas-fixed-footer,
+  #city-dialog .atlas-fixed-footer {
+    padding-inline: 14px;
+  }
+}
+
+#city-dialog #home-locate {
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: inherit;
+  line-height: 1.2;
+}
+#city-dialog #home-browser-cities {
+  display: grid;
+  gap: 4px;
+}
+#city-dialog #home-browser-cities .city-option {
+  padding: 8px;
+  min-height: 38px;
+}
+.atlas-location-pin {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  vertical-align: -0.02em;
+  margin-inline-end: 0.22em;
+  flex: none;
+}
+#sky-phase-option {
+  margin: 4px 0 12px;
+}
+#location-review-dialog .atlas-dialog-body {
+  padding-top: 12px;
+}
+
+#sky-solar-option {
+  margin: 4px 0 12px;
+}
+.atlas-version-link {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.atlas-version-link:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+#atlas-footer-update-status:not(:empty) {
+  margin-inline-start: 6px;
+}
+
+.atlas-city-details-trigger {
+  display: inline;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.atlas-city-details-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 3px;
+}

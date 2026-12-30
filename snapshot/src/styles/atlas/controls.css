@@ -1,0 +1,219 @@
+/* Consistent vector icons and dialog spacing. */
+.atlas-actions .atlas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.atlas-button-icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  display: block;
+}
+#sort .atlas-done-icon,
+#sort[aria-pressed="true"] .atlas-sort-icon {
+  display: none;
+}
+#sort[aria-pressed="true"] .atlas-done-icon {
+  display: block;
+}
+#settings-title:focus {
+  outline: none;
+}
+/* Keep the footer inside the dialog even when the list fills a mobile viewport. */
+#city-dialog {
+  box-sizing: border-box;
+  padding: 22px;
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+}
+#city-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#city-dialog h2,
+#city-dialog .field,
+#city-dialog .dialog-actions {
+  flex: 0 0 auto;
+}
+#city-dialog .city-results {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#city-dialog .dialog-actions {
+  margin: 0;
+  padding: 20px 0 0;
+}
+@media (max-height: 480px) {
+  #city-dialog {
+    padding: 14px;
+  }
+  #city-dialog h2 {
+    margin-bottom: 6px;
+  }
+  #city-dialog .field {
+    margin: 6px 0;
+  }
+  #city-dialog .dialog-actions {
+    padding-top: 12px;
+  }
+}
+
+/* Align all dock controls and reserve separation from the clock status. */
+.atlas-dock-head {
+  --atlas-dock-control-height: 34px;
+  gap: 10px;
+}
+
+.atlas-dock-head .atlas-btn,
+.atlas-dock-step {
+  box-sizing: border-box;
+  height: var(--atlas-dock-control-height);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 10px;
+}
+.atlas-dock-step {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 0 8px;
+  max-width: 100%;
+}
+.atlas-dock-head .atlas-btn {
+  padding: 0 10px;
+}
+@media (max-width: 700px) {
+  .atlas-dock-head {
+    --atlas-dock-control-height: 32px;
+    gap: 8px;
+  }
+  .atlas-dock-step,
+  .atlas-dock-head .atlas-btn {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+}
+
+/* Four independent controls, with equal gaps instead of a nested status group. */
+.atlas-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.atlas-dock-head > * {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.atlas-dock-head .atlas-live {
+  white-space: nowrap;
+}
+@media (max-width: 390px) {
+  .atlas-dock-head {
+    gap: 4px;
+  }
+  .atlas-dock-head .atlas-btn,
+  .atlas-dock-step {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .atlas-dock-head .atlas-live {
+    font-size: 10px;
+  }
+}
+@media (max-width: 330px) {
+  .atlas-dock-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+/* Keep native iOS date controls within the dialog content box. */
+#date-dialog {
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 28px));
+  padding: 22px;
+  overflow-x: hidden;
+}
+#date-dialog .field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+#date-value {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  align-self: stretch;
+}
+#date-value::-webkit-datetime-edit {
+  padding: 0;
+  min-width: 0;
+}
+#date-value::-webkit-date-and-time-value {
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+/* Replace the native rectangular focus ring with a rounded border state. */
+#date-value:focus,
+#date-value:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--brand);
+}
+#date-value::-webkit-datetime-edit,
+#date-value::-webkit-date-and-time-value {
+  outline: none;
+  box-shadow: none;
+  border: 0;
+}
+
+/* Keep the translated labels available to screen readers on small screens. */
+#compact[aria-pressed="true"] .atlas-expand,
+#compact[aria-pressed="false"] .atlas-compress {
+  display: none;
+}
+#compact[aria-pressed="true"] {
+  color: var(--brand);
+  background: var(--soft);
+  border-color: currentColor;
+}
+@media (max-width: 920px),
+  (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
+  .atlas-actions .atlas-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .atlas-actions .atlas-button-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .atlas-actions .atlas-btn > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
