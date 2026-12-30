@@ -1,0 +1,94 @@
+name: Publish TimeAtlas Preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml']
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 'TimeAtlas commit SHA or branch to preview'
+        required: true
+        default: 'bfc5755e1b28b71d70ed4a7d12b821e609ba7278'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: timeatlas-preview-pages
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: Everyday-Kit/TimeAtlas
+          ref: ${{ inputs.source_ref || 'bfc5755e1b28b71d70ed4a7d12b821e609ba7278' }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: _upstream
+      - name: Isolate preview settings and label the app
+        working-directory: _upstream
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          for p in Path('src').rglob('*.ts'):
+              s = p.read_text()
+              t = s
+              for key in ('dwk-time-atlas-v1', 'dwk-lang', 'dwk-theme'):
+                  t = t.replace('"' + key + '"', '"timeatlas-preview-' + key + '"')
+              if t != s:
+                  p.write_text(t)
+          p = Path('index.html')
+          s = p.read_text().replace('<title>TimeAtlas</title>', '<title>TimeAtlas Preview</title>').replace('<h1>TimeAtlas</h1>', '<h1>TimeAtlas Preview</h1>').replace('content="TimeAtlas"', 'content="TimeAtlas Preview"')
+          s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">')
+          p.write_text(s)
+          p = Path('public/manifest.webmanifest')
+          m = json.loads(p.read_text())
+          m.update(name='TimeAtlas Preview', short_name='Atlas Preview')
+          p.write_text(json.dumps(m, ensure_ascii=False, indent=2))
+          PY
+          git grep -n -E 'localStorage|sessionStorage' -- src || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: _upstream/.nvmrc
+          cache: npm
+          cache-dependency-path: _upstream/package-lock.json
+      - name: Check and build the pinned preview
+        working-directory: _upstream
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _upstream/dist
+      - name: Deploy preview
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Save exact preview source snapshot in this repository
+        run: |
+          mkdir -p snapshot
+          rsync -a --delete --exclude=.git --exclude=node_modules --exclude=dist _upstream/ snapshot/
+          SHA=$(git -C _upstream rev-parse HEAD)
+          VERSION=$(cd _upstream && node --input-type=module -e 'import {version} from "./scripts/version.mjs"; console.log(version)')
+          printf '%s\n' "$SHA" > snapshot/UPSTREAM_COMMIT
+          printf '%s\n' "$VERSION" > snapshot/UPSTREAM_VERSION
+          printf '# TimeAtlas Preview\n\nPreview site: https://everyday-kit.github.io/TimeAtlas-Preview/\n\nSource snapshot: `%s` (release `%s`).\n\nThe snapshot includes preview branding and isolated storage keys. Build and publish using the Publish TimeAtlas Preview workflow, which checks out the full upstream Git history for versioning. Production is untouched.\n' "$SHA" "$VERSION" > README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md snapshot
+          if ! git diff --cached --quiet; then
+            git commit -m "Snapshot TimeAtlas preview $SHA"
+            git push origin HEAD:main
+          fi
