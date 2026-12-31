@@ -8,7 +8,7 @@ on:
       source_ref:
         description: 'TimeAtlas commit SHA or branch to preview'
         required: true
-        default: 'bfc5755e1b28b71d70ed4a7d12b821e609ba7278'
+        default: '848f35e29d9d0220f3d79955866f98f9964e9ee3'
 permissions:
   contents: write
   pages: write
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Everyday-Kit/TimeAtlas
-          ref: ${{ inputs.source_ref || 'bfc5755e1b28b71d70ed4a7d12b821e609ba7278' }}
+          ref: ${{ inputs.source_ref || '848f35e29d9d0220f3d79955866f98f9964e9ee3' }}
           fetch-depth: 0
           persist-credentials: false
           path: _upstream
