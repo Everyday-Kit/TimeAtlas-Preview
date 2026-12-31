@@ -7,6 +7,7 @@ import { cities } from "../data/cities";
 import { chartInput } from "./chart-input";
 import type { Ports } from "./ports";
 import { svg, t, zh } from "./dom";
+import { seasonColors } from "./sky-labels";
 
 const hour = 60 * MIN;
 const colors = ["var(--track-moon)", "#c3664c", "#279779", "#ad69bb"];
@@ -23,17 +24,40 @@ export function annualChart(
   openDay: (at: number) => void,
   signal: AbortSignal,
 ) {
-  box.innerHTML = `<div class="astro-controls"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
- <label><input type="checkbox">${t("Civil twilight", "民用晨昏")}</label></div>
- <div class="hint" role="status"></div><div class="annual-plot"></div>
- <div class="hint">${t("Gold · daylight   /   Lines · duration   /   Red · offset change", "金色 · 白昼　曲线 · 时长　红线 · 时差变化")}<br>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div>
+  const seasonNames = [
+    t("Spring Equinox", "春分"),
+    t("Summer Solstice", "夏至"),
+    t("Autumn Equinox", "秋分"),
+    t("Winter Solstice", "冬至"),
+  ];
+  const seasonKey = seasonNames.map((name, i) =>
+    `<span><svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="6" cy="3" r="2.2" fill="${seasonColors[i]}"/><path d="M6 6V15" fill="none" stroke="${seasonColors[i]}" stroke-width="0.9"/></svg>${name}</span>`,
+  ).join("");
+  box.innerHTML = `<div class="astro-controls annual-options"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
+ <div class="annual-toggles"><label><input id="annual-show-seasons" type="checkbox" checked>${t("Seasons", "二分二至")}</label><label><input id="annual-show-twilight" type="checkbox">${t("Civil Twilight", "民用晨昏")}</label></div></div>
+ <div class="annual-plot"><div class="annual-status" role="status" aria-live="polite"></div></div>
+ <div class="hint annual-chart-key"><div class="annual-key-items">
+ <span><i class="annual-key-gold" aria-hidden="true"></i>${t("Daylight", "白昼")}</span>
+ <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 10Q6 0 11 6T19 2" fill="none" stroke="var(--track-moon)" stroke-width="2" stroke-linecap="round"/></svg>${t("Duration", "时长")}</span>
+ <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M6 1V11M14 1V11" fill="none" stroke="#c64648" stroke-width="2"/></svg>${t("Offset Change", "时差变化")}</span>
+ <span class="annual-key-twilight" hidden><i aria-hidden="true"></i>${t("Civil Twilight", "民用晨昏")}</span>
+ </div><div class="annual-key-seasons">${seasonKey}</div>
+ <div>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div></div>
  <div class="astro-values"></div><div class="annual-legend"></div>
- <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare city", "对比城市")}"></select></div>
- <div class="hint annual-extremes"></div><div class="hint annual-seasons"></div>
- <div class="astro-controls"><button class="atlas-btn">${t("Daily details", "当日详情")}</button><button class="atlas-btn">${t("Use time", "使用此时间")}</button></div>`;
+ <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare City", "对比城市")}"></select></div>
+ <div class="hint annual-extremes"></div><div class="hint annual-seasons season-grid"></div>
+ <div class="astro-controls annual-actions"><button class="atlas-btn">${t("Daily Details", "当日详情")}</button><button class="atlas-btn">${t("Use Time", "使用此时间")}</button></div>`;
   const yearBox = box.querySelector("select")!,
     compare = box.querySelector<HTMLSelectElement>("#compare-city")!,
-    twilight = box.querySelector("input")!;
+    showSeasons = box.querySelector<HTMLInputElement>("#annual-show-seasons")!,
+    twilight = box.querySelector<HTMLInputElement>("#annual-show-twilight")!;
+  const seasonLegend = box.querySelector<HTMLElement>(".annual-key-seasons")!,
+    seasonDates = box.querySelector<HTMLElement>(".annual-seasons")!;
+  // CSP blocks style attributes parsed from HTML; CSSOM property assignments
+  // preserve the site's strict style-src policy.
+  seasonLegend.querySelectorAll<HTMLElement>(":scope > span").forEach((entry, i) => {
+    entry.style.color = seasonColors[i]!;
+  });
   const status = box.querySelector<HTMLElement>("[role=status]")!,
     values = box.querySelector<HTMLElement>(".astro-values")!,
     legend = box.querySelector<HTMLElement>(".annual-legend")!;
@@ -47,7 +71,7 @@ export function annualChart(
     class: "astro-plot annual",
     tabindex: 0,
     role: "slider",
-    "aria-label": t("Day of year", "年内日期"),
+    "aria-label": t("Day of Year", "年内日期"),
     "aria-valuemin": 1,
   });
   const base = svg("g"),
@@ -77,7 +101,7 @@ export function annualChart(
   };
   const tracks: Track[] = [];
   function options() {
-    compare.replaceChildren(new Option(t("+ Compare city", "+ 对比城市"), ""));
+    compare.replaceChildren(new Option(t("+ Compare City", "+ 对比城市"), ""));
     for (const c of cities)
       if (
         !tracks.some(
@@ -147,8 +171,8 @@ export function annualChart(
         : ports.clockLabel(local(Math.round(at / MIN) * MIN, site, true));
     const lines = [dates[index]!];
     details.disabled = use.disabled = !d;
-    if (!d) use.textContent = t("Use time", "使用此时间");
-    if (!d) lines.push(d === null ? t("Skipped date", "该日期不存在") : "—");
+    if (!d) use.textContent = t("Use Time", "使用此时间");
+    if (!d) lines.push(d === null ? t("Skipped date", "该日期不存在") : "—", "—");
     else {
       lines.push(
         d.state === "crossing"
@@ -157,8 +181,8 @@ export function annualChart(
               t(" · Set ", " · 日落 ") +
               time(d.set)
           : d.state === "always-above"
-            ? t("Polar day", "极昼")
-            : t("Polar night", "极夜"),
+            ? t("Polar Day", "极昼")
+            : t("Polar Night", "极夜"),
       );
       lines.push(
         t("Daylight ", "白昼 ") +
@@ -169,7 +193,7 @@ export function annualChart(
       );
       if (d.jump)
         lines.push(
-          t("Offset change · civil day ", "时差变化 · 当日长度 ") +
+          t("Offset Change · Civil Day ", "时差变化 · 当日长度 ") +
             duration(d.end - d.start),
         );
       use.textContent = t("Use ", "使用 ") + time(instant(d));
@@ -248,20 +272,16 @@ export function annualChart(
       });
       path(d, color, 1.15, 0.62);
     }
+    box.querySelector<HTMLElement>(".annual-key-twilight")!.hidden = !twilight.checked;
     if (twilight.checked) band("twilight", "#b9a7de");
     band("intervals", "#edbd5b");
-    data.forEach((d, i) => {
-      if (d?.jump) path("M" + x(i) + " 10V200", "#c64648", 1.3);
-    });
-
-    for (const date of marks) {
-      const xx = x(dates.indexOf(date));
-      path("M" + xx + " 10V200", "currentColor", 1, 0.32);
-      base.append(svg("circle", { cx: xx, cy: 7, r: 3, fill: "currentColor" }));
-    }
-    box.querySelector(".annual-seasons")!.textContent =
-      t("Equinoxes / solstices · ", "二分二至 · ") +
-      marks.map((m) => m.slice(5)).join(" · ");
+    seasonLegend.hidden = seasonDates.hidden = !showSeasons.checked;
+    seasonDates.replaceChildren(...(showSeasons.checked ? marks : []).map((m, i) => {
+      const item = document.createElement("span");
+      item.style.color = seasonColors[i]!;
+      item.textContent = seasonNames[i]! + " " + m.slice(5);
+      return item;
+    }));
     legend.replaceChildren();
     tracks.forEach((r, j) => {
       let d = "",
@@ -276,7 +296,7 @@ export function annualChart(
       el.style.color = colors[j]!;
       if (j) {
         el.className = "atlas-btn";
-        el.title = t("Remove comparison", "移除对比");
+        el.title = t("Remove Comparison", "移除对比");
         el.onclick = () => {
           r.cancel();
           tracks.splice(j, 1);
@@ -286,6 +306,20 @@ export function annualChart(
       }
       legend.append(el);
     });
+    // Draw the seasonal lines first, then offset changes; coincident dates
+    // retain a red line and the colored season dot above it.
+    const dots: SVGElement[] = [];
+    if (showSeasons.checked) marks.forEach((date, i) => {
+      const dayIndex = dates.indexOf(date);
+      if (dayIndex < 0) return;
+      const xx = x(dayIndex), color = seasonColors[i]!;
+      path("M" + xx + " 10V200", color, 0.9, 0.8);
+      dots.push(svg("circle", { cx: xx, cy: 6, r: 2.7, fill: color, "data-season": i }));
+    });
+    data.forEach((d, i) => {
+      if (d?.jump) path("M" + x(i) + " 10V200", "#c64648", 1.3);
+    });
+    base.append(...dots);
     const complete = tracks.every((r) => r.done);
     status.dataset.complete = String(complete && !tracks.some((r) => r.error));
     status.textContent = tracks.some((r) => r.error)
@@ -325,22 +359,37 @@ export function annualChart(
       draw();
     }
   };
-  twilight.onchange = request;
+  twilight.onchange = showSeasons.onchange = request;
   chartInput(
     plot,
     signal,
     (e) => {
       const m = plot.getScreenCTM();
-      if (m)
-        show(
-          Math.floor(
-            ((new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
-              .x -
-              27) *
-              dates.length) /
-              366,
-          ),
-        );
+      if (!m) return;
+      const xx = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
+      let next = Math.floor(((xx - 27) * dates.length) / 366);
+      if (e.type === "pointerup") {
+        // Snap on release only. Offset changes have priority over seasons,
+        // and the closest marker within each class wins (CSS pixels).
+        const scale = Math.hypot(m.a, m.b);
+        const nearest = (indices: number[]) => {
+          let best = -1, distance = 12;
+          for (const i of indices) {
+            if (i < 0) continue;
+            const candidate = Math.abs(x(i) - xx) * scale;
+            if (candidate < distance) {
+              distance = candidate;
+              best = i;
+            }
+          }
+          return best;
+        };
+        const jump = nearest(tracks[0]?.data.flatMap((d, i) => d?.jump ? [i] : []) ?? []);
+        const season = jump < 0 && showSeasons.checked ? nearest(marks.map((date) => dates.indexOf(date))) : -1;
+        if (jump >= 0) next = jump;
+        else if (season >= 0) next = season;
+      }
+      show(next);
     },
     (delta) => show(index + delta),
     30,

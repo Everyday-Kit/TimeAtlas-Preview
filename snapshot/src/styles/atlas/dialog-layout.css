@@ -4,6 +4,7 @@
 #date-dialog {
   padding: 0;
   overflow: hidden;
+  min-width: min(320px, calc(100% - 28px));
   max-height: min(85dvh, calc(100dvh - 28px));
 }
 .atlas-dialog[open],
@@ -31,9 +32,9 @@
 .atlas-dialog-x {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: var(--button-height-normal);
+  height: var(--button-height-normal);
+  flex: 0 0 var(--button-height-normal);
   padding: 0;
   border-radius: 9px;
 }
@@ -55,4 +56,82 @@
   max-height: none;
   min-height: 0;
   flex: 0 1 auto;
+}
+
+@media (max-width: 360px) {
+  .atlas-dialog-header {
+    padding: 12px 14px 10px;
+  }
+  .atlas-dialog-body {
+    padding: 0 16px 16px;
+  }
+}
+@media (max-height: 480px) {
+  .atlas-dialog-header {
+    padding: 9px 14px;
+  }
+  .atlas-dialog .atlas-dialog-header h2 {
+    font-size: 19px;
+  }
+  .atlas-dialog-body {
+    padding-bottom: 14px;
+  }
+}
+
+#shared-meeting-title,
+#shared-meeting-description {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#shared-meeting-description[hidden] {
+  display: none !important;
+}
+
+.atlas-dialog .dialog-actions,
+.atlas-dialog .atlas-fixed-footer,
+#share-dialog .atlas-settings-buttons {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.atlas-dialog .dialog-actions .atlas-btn,
+.atlas-dialog .atlas-fixed-footer .atlas-btn {
+  box-sizing: border-box;
+  min-height: var(--button-height-footer);
+  min-width: 88px;
+  flex: 0 1 auto;
+  padding: 6px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .atlas-dialog .dialog-actions .atlas-btn,
+  .atlas-dialog .atlas-fixed-footer .atlas-btn {
+    min-width: 76px;
+    padding-inline: 12px;
+  }
+}
+
+/* Geometry and loading state must be available before deferred tool CSS. */
+#duration-dialog {
+  width: min(620px, calc(100% - 20px));
+  height: min(90dvh, 870px);
+  max-height: 94dvh;
+}
+#duration-tools:empty {
+  display: none;
+}
+.atlas-dialog-status {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  box-sizing: border-box;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.atlas-dialog-body:has(> .atlas-dialog-status) {
+  display: grid;
+  flex: 1 1 auto;
+  padding: 0;
 }

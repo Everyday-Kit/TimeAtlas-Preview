@@ -1,6 +1,6 @@
 import { svg } from "../ui/dom";
 import type { Clock } from "../domain/types";
-import { render } from "./zone-art";
+
 declare global {
   interface Window {
     atlasPainted: Promise<{ selected: Promise<void[]> | undefined }>;
@@ -172,7 +172,19 @@ export function createArtwork(
     return requests.get(key)!;
   }
   async function enhance({ c, a }: { c: Clock; a: HTMLElement }) {
-    if (!c.bundle || a.dataset.art === "ready") return;
+    if (a.dataset.art === "ready") return;
+    if (c.type === "zone" || c.type === "fixed") {
+      try {
+        const { render } = await import("./zone-art");
+        if (!a.isConnected || a.dataset.art === "ready") return;
+        a.querySelector(".atlas-sky")!.replaceWith(render(c, svg));
+        a.dataset.art = "ready";
+      } catch {
+        /* Keep generic art and retry on reconnect. */
+      }
+      return;
+    }
+    if (!c.bundle) return;
     try {
       const art = (await bundle(c.bundle))[c.id];
       if (!a.isConnected || !art?.outline || a.dataset.art === "ready") return;
@@ -269,7 +281,7 @@ export function createArtwork(
       );
       return slot;
     }
-    if (c.type === "zone" || c.type === "fixed") return render(c, svg);
+
     return outlineSky(genericCityArt);
   }
   // Export independent of visible cards, including off-screen meeting cities.
@@ -282,6 +294,13 @@ export function createArtwork(
         // Missing offline artwork must not prevent exporting clocks.
       }
       return outlineSky(genericCityArt);
+    }
+    if (c.type === "zone" || c.type === "fixed") {
+      try {
+        return (await import("./zone-art")).render(c, svg);
+      } catch {
+        /* Generic fallback. */
+      }
     }
     return sky(c);
   }

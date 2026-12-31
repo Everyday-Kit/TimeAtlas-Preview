@@ -33,8 +33,32 @@ with sync_playwright() as pw:
  }""")
  assert contents==inventory
  print('actual cached bodies and runtime requests verified',version,len(contents))
- saved=p.evaluate('JSON.stringify(localStorage)')
+ # Close the original tab before exercising any optional view.
+ assert not p.workers
+ p.close()
  ctx.set_offline(True)
+ p=h.page(ctx)
+ errors=[]
+ p.on("pageerror",lambda e:errors.append(str(e)))
+ workers=[]
+ p.on("worker",lambda w:workers.append(w.url))
+ assert p.goto(base).from_service_worker
+ h.poll(p,'document.querySelector("[data-solar]")')
+ p.locator(".atlas-sky-details").first.click()
+ p.locator("#tab-path").click()
+ p.locator(".polar").wait_for()
+ p.locator("#tab-annual").click()
+ p.locator("#astro-panel [data-complete=true]").wait_for(state="attached", timeout=35000)
+ assert workers and set(workers)<=set(inventory),workers
+ p.locator("#sky-dialog [data-dialog-close]").first.click()
+ p.locator("#daylight-toggle").click()
+ p.locator(".map-zones").click()
+ h.poll(p,"document.querySelectorAll('.region-picker option').length===420")
+ p.locator(".region-picker").select_option("Asia/Kathmandu")
+ h.poll(p,"document.querySelector('.region-info').textContent.includes('+05:45')")
+ assert not errors, errors
+ print('fresh offline sky path, annual worker and Kathmandu zone passed')
+ saved=p.evaluate('JSON.stringify(localStorage)')
  share=base+'?atlas='+quote(json.dumps(dict(home='london',others=['sydney'],format=24,dst=True,instant=1793511000000)))
  response=p.goto(share)
  assert response.from_service_worker and p.url==share

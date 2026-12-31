@@ -5,6 +5,17 @@ import { type Clock, type Config, type Site } from "../domain/types";
 import { $, t, targetOf } from "./dom";
 import type { Ports, Commands } from "./ports";
 type DevicePoint = Site & { id: string; zone: string };
+export type ClockDraft = {
+  id: string;
+  mode: Config["homeMode"] | null;
+  point: DevicePoint | null;
+};
+type Replacement = {
+  calculator?: (c: Clock) => string;
+  original: string;
+  draft: ClockDraft;
+  accept: (draft: ClockDraft) => void;
+};
 export function mountPicker(
   signal: AbortSignal,
   {
@@ -84,6 +95,7 @@ export function mountPicker(
       localStorage.setItem(recentCityKey, JSON.stringify(recentCityIds));
     } catch {}
   }
+  let replacement: Replacement | undefined;
   let cityMode = "add",
     cityCategory = "cities",
     draftCities: string[] = [],
@@ -358,13 +370,14 @@ export function mountPicker(
     homeRequest++;
     $("home-locate").disabled = false;
     const mode = b.dataset.source;
+    const current = replacement?.draft.id ?? state.home;
     if (mode !== "manual" && mode !== "browser" && mode !== "location") return;
     homeDraftMode = mode;
     homeDraftId =
       homeDraftMode === "browser"
-        ? browserHomeId(state.home)
+        ? browserHomeId(current)
         : homeDraftMode === "manual"
-          ? state.home
+          ? current
           : null;
     homeDraftPoint = null;
     syncHomePicker();
@@ -422,31 +435,33 @@ export function mountPicker(
         String(b.dataset.category === cityCategory),
       );
   }
-  function openCity(mode: string) {
+  function title() {
+    return cityMode === "home"
+      ? t("Choose Home Clock", "选择当前时钟")
+      : cityMode === "replace"
+        ? t("Change Clock", "修改时钟")
+        : t("Add Clocks", "添加时钟");
+  }
+  function openCity(mode: "home" | "add" | "replace", change?: Replacement) {
     if (lockedShare) return;
-    finishMotion();
+    if (!change?.calculator) finishMotion();
+    replacement = change;
     cityMode = mode;
     draftCities = [...state.others];
+    const current = change?.draft.id ?? state.home;
+    const type = mode === "add" ? "city" : clock(current).type;
     cityCategory =
-      mode === "home"
-        ? home().type === "zone"
-          ? "zones"
-          : home().type === "fixed"
-            ? "utc"
-            : "cities"
-        : "cities";
+      type === "zone" ? "zones" : type === "fixed" ? "utc" : "cities";
     syncCityCategory();
-    $("city-title").textContent =
-      mode === "home"
-        ? t("Choose Home Clock", "选择当前时钟")
-        : t("Add Clocks", "添加时钟");
+    $("city-title").textContent = title();
     homeRequest++;
     $("home-locate").disabled = false;
-    homeDraftMode = state.homeMode;
+    homeDraftMode = change ? (change.draft.mode ?? "manual") : state.homeMode;
     homeDraftId =
-      homeDraftMode === "browser" ? browserHomeId(state.home) : state.home;
-    homeDraftPoint =
-      homeDraftMode === "location" && locationPoint?.id === state.home
+      homeDraftMode === "browser" ? browserHomeId(current) : current;
+    homeDraftPoint = change
+      ? change.draft.point
+      : homeDraftMode === "location" && locationPoint?.id === current
         ? locationPoint
         : null;
     $("city-save").hidden = false;
@@ -527,25 +542,29 @@ export function mountPicker(
         check.className = "atlas-city-check";
         check.textContent = "✓";
         check.setAttribute("aria-hidden", "true");
-        const fixed = cityMode === "add" && c.id === state.home,
-          selected =
-            cityMode === "home"
-              ? c.id === homeDraftId
-              : fixed || draftCities.includes(c.id);
+        if (replacement?.calculator)
+          info.textContent = replacement.calculator(c);
+        const fixed =
+          !replacement?.calculator &&
+          cityMode !== "home" &&
+          c.id === state.home;
+        const selected =
+          cityMode === "add"
+            ? fixed || draftCities.includes(c.id)
+            : c.id === homeDraftId;
         b.classList.toggle("city-selected", selected);
-        b.disabled = fixed;
-        if (cityMode === "add") {
-          b.setAttribute("aria-pressed", String(selected));
-          check.hidden = !selected;
-          b.append(label, info, check);
-          if (fixed) info.textContent += t(" · Home", " · 当前城市");
-        } else {
-          b.setAttribute("aria-pressed", String(selected));
-          check.hidden = !selected;
-          b.append(label, info, check);
-        }
+        b.disabled =
+          fixed ||
+          (!replacement?.calculator &&
+            cityMode === "replace" &&
+            c.id !== replacement?.original &&
+            state.others.includes(c.id));
+        b.setAttribute("aria-pressed", String(selected));
+        check.hidden = !selected;
+        b.append(label, info, check);
+        if (fixed) info.textContent += t(" · Home", " · 当前城市");
         b.onclick = () => {
-          if (cityMode === "home") {
+          if (cityMode !== "add") {
             homeDraftId = c.id;
             renderCities();
             return;
@@ -570,8 +589,17 @@ export function mountPicker(
     }
     list.scrollTop = scroll;
   }
+  function commitSelection(draft: ClockDraft) {
+    if (draft.mode !== null) {
+      autoLocationSerial++;
+      pendingLocationReview = null;
+      locationPoint = draft.mode === "location" ? draft.point : null;
+      saveLocationAnchor(locationPoint);
+    }
+    rememberCities([draft.id]);
+  }
   $("city-save").onclick = () => {
-    if (cityMode === "home") {
+    if (cityMode !== "add") {
       const id =
         homeDraftMode === "browser" ? browserHomeId(homeDraftId) : homeDraftId;
       if (
@@ -580,13 +608,18 @@ export function mountPicker(
         (homeDraftMode === "location" && !homeDraftPoint)
       )
         return;
-      actions.setHome(id, homeDraftMode);
-      autoLocationSerial++;
-      pendingLocationReview = null;
-      locationPoint = homeDraftMode === "location" ? homeDraftPoint : null;
-      saveLocationAnchor(locationPoint);
-      rememberCities([id]);
+      const draft = {
+        id,
+        mode: cityMode === "home" ? homeDraftMode : null,
+        point: homeDraftPoint,
+      };
       $("city-dialog").close();
+      if (replacement) {
+        replacement.accept(draft);
+        return;
+      }
+      actions.setHome(id, homeDraftMode);
+      commitSelection(draft);
       renderCards();
       update();
       return;
@@ -600,6 +633,8 @@ export function mountPicker(
   $("city-dialog").addEventListener(
     "close",
     () => {
+      if ($("city-dialog").open) return;
+      replacement = undefined;
       draftCities = [];
       homeRequest++;
       homeDraftPoint = null;
@@ -641,17 +676,17 @@ export function mountPicker(
   }
   function localizePicker() {
     if ($("city-dialog").open) {
-      $("city-title").textContent =
-        cityMode === "home"
-          ? t("Choose Home Clock", "选择当前时钟")
-          : t("Add Clocks", "添加时钟");
+      $("city-title").textContent = title();
       syncHomePicker();
       renderCities();
     }
   }
 
   return {
-    openCity,
+    chooseClock(change: Replacement) {
+      openCity(change.draft.mode === null ? "replace" : "home", change);
+    },
+    commitSelection,
     localizePicker,
     refreshHomeLocation,
     saveLocationAnchor,

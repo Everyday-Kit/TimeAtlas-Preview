@@ -5,6 +5,12 @@ import * as AtlasAstro from "../domain/astronomy";
 import { t, svg } from "./dom";
 import * as AtlasSky from "../domain/sky";
 const M = E.MIN;
+export const seasonColors = ["#339779", "#cc7720", "#ad6494", "#5480bf"] as const;
+export function riseSetIcon(moon: boolean, rise: boolean) {
+  const icon = svg("svg", { class: "rise-set-icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  icon.append(svg("path", { d: "M3 19H21" }), svg("path", { d: rise ? "M12 9V2M9 5l3-3 3 3" : "M12 2v7M9 6l3 3 3-3" }), svg("path", { d: moon ? "M7 19a5 5 0 0 1 5-6 4 4 0 0 0 5 6" : "M6 19a6 6 0 0 1 12 0M3 14l2 1m14 0 2-1" }));
+  return icon;
+}
 export function diskIcon() {
   const icon = svg("svg", {
     class: "atlas-phase",

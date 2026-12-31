@@ -1,4 +1,5 @@
-import * as E from "../domain/engine";
+import { resolveDay, weekdays, shiftDate, type Schedule } from "./calendar";
+import { calendarData } from "../services/calendars";
 import { typography } from "./preferences";
 import {
   plain,
@@ -19,7 +20,6 @@ const defaultProfile = (): Profile => ({
   contactStart: 420,
   contactEnd: 1320,
   days: [1, 2, 3, 4, 5],
-  restDates: [],
 });
 const own = (o: object, k: string) =>
   Object.prototype.hasOwnProperty.call(o, k);
@@ -43,13 +43,7 @@ function validateProfile(p: unknown): Profile {
     !Array.isArray(p.days) ||
     p.days.length > 7 ||
     p.days.some((d) => !Number.isInteger(d) || d < 0 || d > 6) ||
-    new Set(p.days).size !== p.days.length ||
-    !Array.isArray(p.restDates) ||
-    p.restDates.length > 366 ||
-    p.restDates.some(
-      (s) => typeof s !== "string" || !E.parseInput(s + "T00:00"),
-    ) ||
-    new Set(p.restDates).size !== p.restDates.length
+    new Set(p.days).size !== p.days.length
   )
     throw Error("profile");
   return {
@@ -60,7 +54,6 @@ function validateProfile(p: unknown): Profile {
     contactStart: p.contactStart,
     contactEnd: p.contactEnd,
     days: [...p.days],
-    restDates: [...p.restDates],
   };
 }
 type Legacy = Omit<
@@ -103,6 +96,7 @@ function snapshot(s: Legacy): Config {
     animateSky,
     profiles,
     typography: typography(s.typography),
+    ...(s.minimalCards ? { minimalCards: true } : {}),
   });
 }
 function validateConfig(s: unknown, hasCity: HasCity): Config {
@@ -154,6 +148,7 @@ function validateConfig(s: unknown, hasCity: HasCity): Config {
     typography: typography(s.typography),
     dst: flag("dst"),
     compact: flag("compact"),
+    ...(flag("minimalCards", false) ? { minimalCards: true } : {}),
     dockCollapsed: flag("dockCollapsed"),
     showWork: flag("showWork"),
     showDst: flag("showDst"),
@@ -205,7 +200,7 @@ function syncGroup(s: State) {
 function applyGroup(s: State, id: string) {
   const g = s.groups.find((g) => g.id === id);
   if (!g) throw Error("unknown group");
-  Object.assign(s, clone(g.config));
+  Object.assign(s, { minimalCards: false }, clone(g.config));
   s.activeGroup = id;
 }
 function applyVisualDefaults(s: State, version: unknown) {
@@ -240,6 +235,7 @@ function resetItems(
   if (selected.has("appearance"))
     copy([
       "compact",
+      "minimalCards",
       "showWork",
       "showDst",
       "showSolar",
@@ -254,7 +250,9 @@ function resetItems(
   if (selected.has("notes") || selected.has("schedule")) {
     const profiles: Record<string, Profile> = Object.create(null);
     for (const [id, old] of Object.entries(s.profiles)) {
-      const p = selected.has("schedule") ? defaultProfile() : clone(old);
+      const p = selected.has("schedule")
+        ? { ...defaultProfile(), days: weekdays(id) }
+        : clone(old);
       if (!selected.has("notes")) {
         p.note = old.note;
         p.contacts = [...old.contacts];
@@ -273,8 +271,17 @@ function resetItems(
   if (selected.has("groups"))
     s.groups = s.groups.filter((g) => g.id === s.activeGroup);
 }
-function profile(s: ReadView<State>, id: string) {
-  return own(s.profiles, id) ? s.profiles[id]! : defaultProfile();
+function profile(s: ReadView<State>, id: string): Schedule {
+  const saved = s.profiles[id],
+    data = calendarData(id);
+  return {
+    ...(saved ?? { ...defaultProfile(), days: weekdays(id) }),
+    defaultDays: !saved,
+    city: id,
+    calendar: s.calendars?.[id],
+    data: data ?? undefined,
+    pending: data === undefined,
+  };
 }
 const dateKey = (p: CalendarDate) =>
   String(p.year).padStart(4, "0") +
@@ -282,23 +289,34 @@ const dateKey = (p: CalendarDate) =>
   String(p.month).padStart(2, "0") +
   "-" +
   String(p.day).padStart(2, "0");
-function dayAllowed(p: Wall, profile: ReadView<Profile>) {
-  const day = new Date(E.utc(p)).getUTCDay();
-  return profile.days.includes(day) && !profile.restDates.includes(dateKey(p));
-}
 function inside(m: number, start: number, end: number) {
   return start < end ? m >= start && m < end : m >= start || m < end;
 }
+// Tracks evaluate every minute. Scope the small date cache to one immutable query.
+export function queryDays(pr: Schedule) {
+  const days = new Map<string, ReturnType<typeof resolveDay>>();
+  return (key: string) => {
+    if (!days.has(key)) days.set(key, resolveDay(key, pr));
+    return days.get(key)!;
+  };
+}
 function status(
   p: Wall,
-  pr: ReadView<Profile>,
+  pr: Schedule,
+  day = (key: string) => resolveDay(key, pr),
 ): "work" | "contact" | "rest" | "off" {
   const m = p.hour * 60 + p.minute,
-    workingDay = dayAllowed(p, pr),
+    key = dateKey(p),
+    today = day(key),
     overnight = pr.start > pr.end && m < pr.end;
-  const owner = overnight ? E.parts(E.utc(p) - E.DAY, "UTC") : p;
-  if (inside(m, pr.start, pr.end) && dayAllowed(owner, pr)) return "work";
-  if (!workingDay) return "off";
+  // A holiday stops an overnight shift at midnight. Otherwise its start date owns the shift.
+  if (today.forced === "off") return "off";
+  if (
+    inside(m, pr.start, pr.end) &&
+    (overnight ? day(shiftDate(key, -1)) : today).working
+  )
+    return "work";
+  if (!today.working) return "off";
   return inside(m, pr.contactStart, pr.contactEnd) ? "contact" : "rest";
 }
 export {

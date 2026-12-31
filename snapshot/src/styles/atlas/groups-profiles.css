@@ -37,7 +37,7 @@
 }
 .atlas-update-notice .atlas-btn {
   font-size: 12px;
-  padding: 6px 10px;
+  padding: 4px 10px;
 }
 
 /* Avoid accidental selection during long presses and swipes. Keep the app name
@@ -72,20 +72,26 @@ textarea,
   font-weight: 600;
   max-width: 45%;
   min-width: 90px;
-  padding: 7px 10px;
+  box-sizing: border-box;
+  height: var(--button-height-small);
+  padding: 0 8px;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 .atlas-group-bar .atlas-btn {
+  min-height: var(--button-height-small);
   font-size: 12px;
-  padding: 7px 10px;
+  padding: 2px 10px;
 }
 .atlas-group-label {
-  font-size: 12px;
-  color: var(--muted);
+  flex: none;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
 }
+#group-manage { flex: none; }
 .atlas-city-note {
   font-size: 12px;
   font-weight: 500;
@@ -112,6 +118,7 @@ textarea,
   gap: 5px;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.25;
   margin-top: 4px;
   white-space: nowrap;
 }
@@ -165,7 +172,42 @@ textarea,
   .atlas-group-bar .atlas-btn {
     padding-inline: 7px;
   }
-  .atlas-group-label {
-    display: none;
+}
+
+.atlas-profile-clock,
+#profile-dialog .atlas-fixed-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.atlas-profile-clock {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+#profile-source {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+#profile-dialog .atlas-fixed-footer > div {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+#profile-delete,
+#remove-confirm {
+  background: #bc2836;
+  border-color: transparent;
+  color: white;
+}
+#remove-message {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  #profile-dialog .atlas-fixed-footer .atlas-btn {
+    min-width: 0;
+    padding-inline: 10px;
   }
 }

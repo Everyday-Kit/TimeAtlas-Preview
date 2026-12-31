@@ -122,11 +122,11 @@
 }
 #sky-altitude-use {
   flex: none;
+  min-height: var(--button-height-normal);
   padding: 4px 8px;
   font-size: 12px;
 }
-.astro-controls,
-.astro-tabs {
+.astro-controls {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -139,31 +139,7 @@
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  min-height: 32px;
-}
-.astro-tabs {
-  gap: 2px;
-  background: var(--soft);
-  padding: 3px;
-  border-radius: 12px;
-}
-.astro-tabs button {
-  font: inherit;
-  font-weight: 600;
-  font-size: 13px;
-  flex: 1;
-  padding: 7px 3px;
-  min-height: 38px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.astro-tabs button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--brand);
-  box-shadow: 0 1px 4px #1232;
+  min-height: var(--button-height-normal);
 }
 #astro-panel {
   --track-sun: #b76807;
@@ -204,27 +180,23 @@
 #sky-dialog [hidden] {
   display: none !important;
 }
-#sky-dialog.annual-view
-  :is(
-    #sky-summary,
-    #sky-events,
-    #sky-moon-events,
-    #sky-date,
-    #sky-phase-option,
-    #sky-solar-option
-  ) {
+#sky-dialog.annual-view :is(#sky-sun, #sky-moon, #sky-date) {
   display: none;
 }
 .annual-legend {
   display: flex;
-  justify-content: center;
-  gap: 6px;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
+  gap: 6px;
   font-size: 13px;
+}
+.annual-legend > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 #astro-panel select {
   max-width: 100%;
+  min-height: var(--button-height-normal);
   font: inherit;
   color: inherit;
   background: var(--paper);
@@ -232,3 +204,124 @@
   border: 1px solid var(--line);
   padding: 6px;
 }
+
+#astro-panel .annual-options {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+#astro-panel #annual-year {
+  width: 100px;
+  min-width: 76px;
+  flex: 0 1 100px;
+  text-align: start;
+  text-align-last: start;
+}
+.annual-toggles {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 8px;
+}
+.annual-options label {
+  flex: none;
+  white-space: nowrap;
+}
+#astro-panel .annual-actions .atlas-btn,
+#astro-panel .astro-use {
+  box-sizing: border-box;
+  min-height: var(--button-height-normal);
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* Keep the chart in flow; calculation status overlays its fixed plot area. */
+.annual-plot {
+  position: relative;
+}
+.annual-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  max-width: 95%;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.annual-status:empty {
+  display: none;
+}
+.annual-view .astro-values {
+  min-height: 4.8em;
+}
+.annual-extremes {
+  min-height: 1.6em;
+}
+.annual-chart-key {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.annual-key-items,
+.annual-key-seasons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.annual-key-items > span,
+.annual-key-seasons > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.annual-key-items i,
+.annual-key-items svg {
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  flex: none;
+}
+.annual-key-seasons svg {
+  width: 12px;
+  height: 16px;
+  flex: none;
+}
+.annual-key-seasons {
+  gap: 2px 8px;
+}
+.annual-key-gold {
+  background: #edbd5b;
+  border-radius: 2px;
+}
+.season-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
+}
+.season-grid:empty { display: none; }
+.season-grid > span { white-space: nowrap; }
+.annual-seasons > span { white-space: normal; }
+.path-events { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-top: 4px; }
+.rise-set-label, #sky-events dt, #sky-moon-events dt { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.rise-set-icon { width: 17px; height: 17px; flex: none; vertical-align: middle; }
+.annual-key-twilight i {
+  background: #b9a7de;
+  border-radius: 2px;
+}
+#sky-dialog #sky-date {
+  margin: 4px 0 8px;
+}
+
+.annual-legend .atlas-btn { min-height: var(--button-height-small); padding: 3px 7px; font-size: 12px; }

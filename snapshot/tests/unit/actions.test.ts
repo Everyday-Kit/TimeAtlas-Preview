@@ -149,3 +149,66 @@ test("timeline previews skip writes, selection uses the same persistence path", 
   assert.equal(writes.length, 1);
   assert.equal(writes[0]?.instant, 300);
 });
+
+test("card replacement commits one group snapshot or leaves it unchanged", () => {
+  const { state, actions, writes } = session();
+  const profile = { ...defaultProfile(), note: "Paris team" };
+  const initial = structuredClone(state);
+  for (const [group, from, to] of [
+    ["other", "tokyo", "london"],
+    ["default", "tokyo", "sydney"],
+    ["default", "tokyo", "london"],
+    ["default", "london", "tokyo"],
+    ["default", "tokyo", "unknown"],
+  ] as const)
+    assert.equal(actions.saveCard(group, from, to, null, profile), false);
+  assert.deepEqual(state, initial);
+  assert.equal(writes.length, 0);
+  actions.setCities(["tokyo"]);
+  assert.equal(
+    actions.saveCard("default", "tokyo", "sydney", null, profile),
+    true,
+  );
+  assert.equal(writes.length, 2);
+  assert.deepEqual(writes[1]?.groups[0]?.config.others, ["sydney"]);
+  assert.equal(writes[1]?.profiles.sydney?.note, profile.note);
+  assert.equal(state.instant, initial.instant);
+  assert.equal(
+    actions.saveCard("default", "london", "sydney", "manual", profile),
+    true,
+  );
+  assert.deepEqual(state.others, []);
+  assert.equal(state.home, "sydney");
+});
+
+test("calendars survive switching, replacing, removing and re-adding a city", () => {
+  const { actions, state, writes } = session();
+  const cal = {
+    holidays: true,
+    adjustments: true,
+    entries: [
+      {
+        id: "leave",
+        start: "2027-01-06",
+        end: "2027-01-06",
+        type: "off" as const,
+        name: "Personal",
+      },
+    ],
+  };
+  assert.ok(
+    actions.saveCard("default", "tokyo", "tokyo", null, defaultProfile(), cal),
+  );
+  actions.addGroup("Other", "default");
+  assert.equal(state.calendars?.tokyo, cal);
+  actions.setCities([]);
+  actions.setCities(["tokyo"]);
+  actions.switchGroup("default");
+  actions.setCities(["tokyo"]);
+  assert.ok(
+    actions.saveCard("default", "tokyo", "sydney", null, defaultProfile()),
+  );
+  assert.equal(state.calendars?.sydney, undefined);
+  actions.setCities(["tokyo"]);
+  assert.deepEqual(writes.at(-1)?.calendars?.tokyo, cal);
+});

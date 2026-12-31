@@ -1,0 +1,260 @@
+{
+  "TW": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "transfers",
+    "ref": "https://www.mol.gov.tw/1607/28162/28166/28218/28226/81488/post"
+  },
+  "MY-14": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "regional",
+    "ref": "https://www.kabinet.gov.my/hari-kelepasan-am/"
+  },
+  "TH": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "employer",
+    "ref": "https://www.mol.go.th/wp-content/uploads/sites/2/1998/01/Labour_Protection_Act_BE2541.pdf#page=16"
+  },
+  "VN": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "employer",
+    "ref": "https://xaydungchinhsach.chinhphu.vn/chi-tiet-quy-dinh-ve-thoi-gian-nghi-ngoi-nghi-le-nghi-tet-cua-nguoi-lao-dong-119261228085248288.htm"
+  },
+  "PH": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "announcements",
+    "ref": "https://pco.gov.ph/news_releases/pbbm-declares-2027-regular-and-special-holidays/"
+  },
+  "MM": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "announcements",
+    "ref": "https://evisa.moip.gov.mm/notice/public-holiday"
+  },
+  "IN-DL": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "regional",
+    "ref": "https://wcd.delhi.gov.in/sites/default/files/WCD/generic_multiple_files/holidays_list_2026_under_gnctd.pdf#page=1"
+  },
+  "IN-MH": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "employer",
+    "ref": "https://www.indiacode.nic.in/bitstream/123456789/19710/1/shops_and_eastablishments.pdf#page=12",
+    "fixed": {
+      "2026": [
+        "0126",
+        "0501",
+        "0815",
+        "1002"
+      ],
+      "2027": [
+        "0126",
+        "0501",
+        "0815",
+        "1002"
+      ]
+    }
+  },
+  "PK": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "lunar",
+    "ref": "https://www.cabinet.gov.pk/Detail/OTE2ODBiYmItZmI0MS00NDAwLWE5NGUtYmE1MGVjYzllMzAz?book=bank"
+  },
+  "BD": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "lunar",
+    "ref": "https://mopa.gov.bd/pages/news/69413c0fa31054345f0f0003"
+  },
+  "NP": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "regional",
+    "ref": "https://www.moha.gov.np/en/page/government-and-public-holidays-in-2083"
+  },
+  "IR": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "lunar"
+  },
+  "AF": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "announcements",
+    "ref": "https://molsa.gov.af/sites/default/files/2019-07/%D9%82%D8%A7%D9%86%D9%88%D9%86%20%DA%A9%D8%A7%D8%B1%20%D9%88%20%D9%85%D8%A7%D9%85%D9%88%D8%B1%DB%8C%D9%86%20-min.pdf#page=36"
+  },
+  "AE": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "lunar",
+    "ref": "https://www.uaelegislation.gov.ae/en/legislations/2595/download#page=1"
+  },
+  "SA": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "lunar",
+    "ref": "https://www.hrsd.gov.sa/sites/default/files/2023-02/The%20Implementing%20Regulations%20of%20Labor%20Law%20and%20its%20Annexes.pdf#page=48"
+  },
+  "QA": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "employer",
+    "ref": "https://www.almeezan.qa/LawArticles.aspx?LawArticleID=51872&LawId=3961&language=en"
+  },
+  "MA": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "lunar",
+    "ref": "https://maroc.ma/en/morocco/religious-and-national-holidays"
+  },
+  "EG": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "transfers",
+    "ref": "https://cabinet.gov.eg/News/Details/86219"
+  },
+  "RU": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "transfers",
+    "ref": "https://www.consultant.ru/document/cons_doc_LAW_544706/",
+    "checked": {
+      "2027": [
+        "0220",
+        "0222",
+        "1105",
+        "1231"
+      ]
+    }
+  },
+  "HU": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "transfers",
+    "ref": "https://njt.jog.gov.hu/jogszabaly/2025-10-20-2X",
+    "checked": {
+      "2026": [
+        "0102",
+        "0110",
+        "0808",
+        "0821"
+      ]
+    }
+  },
+  "ID": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "lunar"
+  },
+  "KZ": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "transfers"
+  },
+  "LK": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "announcements"
+  },
+  "UA": {
+    "limited": [
+      2020,
+      2035
+    ],
+    "limit": "suspension",
+    "ref": "https://zakon.rada.gov.ua/laws/show/2136-20",
+    "suspension": {
+      "from": "2022-03-24",
+      "through": "2027-01-28",
+      "source": "https://zakon.rada.gov.ua/laws/show/1060/2026"
+    }
+  },
+  "CN": {
+    "limited": [
+      2028,
+      2035
+    ],
+    "limit": "transfers"
+  },
+  "PT": {
+    "verified": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+    ],
+    "ref": "https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2009-34546475-46746675",
+    "limit": "statutory"
+  },
+  "PT-20": {
+    "verified": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+    ],
+    "ref": "https://diariodarepublica.pt/dr/detalhe/decreto-regional/13-1980-470865",
+    "limit": "statutory"
+  }
+}

@@ -1,3 +1,6 @@
+import "../styles/atlas/astro-tabs.css";
+import daylightCSS from "../styles/map.css?url";
+import { toolStyle } from "../services/tool-style";
 import { $, t } from "./dom";
 import type { Ports } from "./ports";
 import type { Clock } from "../domain/types";
@@ -20,7 +23,7 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
   let generation = 0,
     dispose: (() => void) | undefined;
   function label() {
-    button.title = t("World Map", "全球地图");
+    button.title = t("World Maps", "全球地图");
     button.setAttribute("aria-label", button.title);
   }
   label();
@@ -39,12 +42,16 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
     button.setAttribute("aria-expanded", "true");
     panel.textContent = t("Loading world map…", "正在加载全球地图…");
     try {
-      const [map] = await Promise.all([
-        import("./daylight"),
-        window.Astronomy ? undefined : ports.initAstronomy(),
-      ]);
+      if (!window.Astronomy)
+        void ports
+          .initAstronomy()
+          .then(ports.scheduler.request)
+          .catch(() => {});
+      const map = (
+        await Promise.all([import("./daylight"), toolStyle(daylightCSS)])
+      )[0];
       if (request !== generation) return;
-      if (!window.Astronomy) throw Error("Ephemeris unavailable");
+
       dispose = map.showMap(panel, ports, () => {
         close();
         button.focus({ preventScroll: true });

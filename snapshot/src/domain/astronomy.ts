@@ -34,6 +34,7 @@ interface Ephemeris {
   Refraction(mode: string, alt: number): number;
   MakeTime(date: Date): Time;
   MoonPhase(time: Time): number;
+  SearchMoonPhase(angle: number, from: Time, days: number): { date: Date } | null;
   Illumination(body: string, time: Time): { phase_fraction: number };
   SearchAltitude(
     body: string,
@@ -200,6 +201,23 @@ function phase(ms: number) {
     return { angle, light, index: Math.floor((angle + 22.5) / 45) % 8 };
   });
 }
+// Geocentric phase events are independent of observer and time zone.
+// Cache each UTC day's search; if the event has already passed, search
+// from the following midnight (the same phase cannot recur that day).
+const moonPhaseEvents = cache<string, number | null>(128);
+export function nextMoonPhase(ms: number, angle: 0 | 180): number | null {
+  check(ms);
+  const start = Math.floor(ms / day) * day;
+  const search = (from: number) => moonPhaseEvents(angle + "/" + from, () => {
+    const event = globalThis.Astronomy.SearchMoonPhase(angle, utcDate(from), 35);
+    return event ? +event.date : null;
+  });
+  const event = search(start);
+  if (event === null) return null;
+  if (event > ms) return event;
+  const next = search(start + day);
+  return next !== null && next > ms ? next : null;
+}
 function position(ms: number, c: Location) {
   check(ms);
   return positions([model, ms, c.lat, c.lon].join("/"), () => {
@@ -219,60 +237,69 @@ function position(ms: number, c: Location) {
     return { sun, moon, limb, motion };
   });
 }
+// Both daily summaries and the optional details panel use the same local day
+// boundaries and geometric altitude search. Only search requested thresholds.
+function solarSearch({ start, end }: Bounds, o: Observer) {
+  const initial = horizontal("Sun", utcDate(start - 1000), o).alt;
+  return function crossings(alt: number) {
+    // Rising and falling crossings alternate. Search once per interval,
+    // including the remainder of extended or repeated civil days.
+    const list = [];
+    let from = start - 1000,
+      above = initial >= alt,
+      dir = above ? -1 : 1;
+    while (from < end) {
+      const hit = globalThis.Astronomy.SearchAltitude(
+        "Sun",
+        o,
+        dir,
+        utcDate(from),
+        (end - from) / day,
+        alt,
+      );
+      if (!hit || +hit.date >= end) break;
+      const at = +hit.date;
+      if (at < start) above = dir > 0;
+      else list.push({ at, dir });
+      from = at + 1000;
+      dir = -dir;
+    }
+    const state = list.length
+      ? "crossing"
+      : above
+        ? "always-above"
+        : "always-below";
+    const intervals: [number, number][] = [];
+    let lit = above,
+      last = start,
+      duration = 0;
+    for (const { at, dir } of list) {
+      if (lit) {
+        duration += at - last;
+        intervals.push([last, at]);
+      }
+      last = at;
+      lit = dir > 0;
+    }
+    if (lit) {
+      duration += end - last;
+      intervals.push([last, end]);
+    }
+    return {
+      state,
+      intervals,
+      duration,
+      rise: list.find((e) => e.dir > 0)?.at ?? null,
+      set: list.find((e) => e.dir < 0)?.at ?? null,
+    };
+  };
+}
 function solar(date: string, c: Location) {
   const key = [model, c.zone, c.lat, c.lon, date].join("/");
   return events(key, () => {
     const { start, end } = bounds(date, c.zone),
       o = observer(c);
-    function crossings(alt: number) {
-      const list = [];
-      for (const dir of [1, -1]) {
-        let from = start - 1000;
-        while (from < end) {
-          const hit = globalThis.Astronomy.SearchAltitude(
-            "Sun",
-            o,
-            dir,
-            utcDate(from),
-            (end - from) / day,
-            alt,
-          );
-          if (!hit || +hit.date >= end) break;
-          if (+hit.date >= start) list.push({ at: +hit.date, dir });
-          from = +hit.date + 1000;
-        }
-      }
-      list.sort((a, b) => a.at - b.at);
-      const above = horizontal("Sun", utcDate(start), o).alt >= alt;
-      const state = list.length
-        ? "crossing"
-        : above
-          ? "always-above"
-          : "always-below";
-      const intervals: [number, number][] = [];
-      let lit = above,
-        last = start,
-        duration = 0;
-      for (const { at, dir } of list) {
-        if (lit) {
-          duration += at - last;
-          intervals.push([last, at]);
-        }
-        last = at;
-        lit = dir > 0;
-      }
-      if (lit) {
-        duration += end - last;
-        intervals.push([last, end]);
-      }
-      return {
-        state,
-        intervals,
-        duration,
-        rise: list.find((e) => e.dir > 0)?.at ?? null,
-        set: list.find((e) => e.dir < 0)?.at ?? null,
-      };
-    }
+    const crossings = solarSearch({ start, end }, o);
     const horizon = crossings(-0.833),
       civil = crossings(-6);
     const transit = +globalThis.Astronomy.SearchHourAngle(
@@ -290,6 +317,22 @@ function solar(date: string, c: Location) {
       dusk: civil.set,
       civil: civil.state,
       noon: transit < end ? transit : null,
+    };
+  });
+}
+type LightLevels = Record<
+  "nautical" | "astronomical" | "blue" | "golden",
+  Crossings
+>;
+const lightLevels = cache<string, LightLevels>(16);
+export function lightTimes(date: string, c: Location) {
+  return lightLevels([model, c.zone, c.lat, c.lon, date].join("/"), () => {
+    const crossings = solarSearch(bounds(date, c.zone), observer(c));
+    return {
+      nautical: nautical(date, c),
+      astronomical: crossings(-18),
+      blue: crossings(-4),
+      golden: crossings(6),
     };
   });
 }
@@ -381,4 +424,10 @@ export function sunElevation(point: Site, sun: Site) {
     Math.sin(phi) * Math.sin(dec) +
     Math.cos(phi) * Math.cos(dec) * Math.cos((point.lon - sun.lon) * rad);
   return Math.asin(Math.max(-1, Math.min(1, dot))) / rad;
+}
+const nauticalDays = cache<string, Crossings>(256);
+export function nautical(date: string, c: Location) {
+  return nauticalDays([model, c.zone, c.lat, c.lon, date].join("/"), () =>
+    solarSearch(bounds(date, c.zone), observer(c))(-12),
+  );
 }

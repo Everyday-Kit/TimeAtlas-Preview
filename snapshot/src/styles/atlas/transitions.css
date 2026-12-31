@@ -4,9 +4,6 @@
   .atlas-card .atlas-landmark {
     transition: text-shadow var(--period-motion);
   }
-  .atlas-card .atlas-action-group button {
-    transition: background-color var(--period-motion);
-  }
   .atlas-card .atlas-zone-paper {
     transition: fill var(--period-motion);
   }

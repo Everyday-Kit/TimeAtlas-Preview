@@ -38,6 +38,15 @@ with sync_playwright() as pw:
         assert chart.get_attribute("aria-valuenow") == "5"
         p.locator("#astro-panel input").last.check()
         assert chart.locator("path").count() > 4
+        assert p.locator(".season-grid > span").count()==4
+        assert p.locator(".astro-use").bounding_box()["height"]==34
+        assert p.locator(".season-grid").evaluate("""e=>{
+          const r=[...e.children].map(b=>b.getBoundingClientRect());
+          return Math.abs(r[0].top-r[1].top)<1 && Math.abs(r[2].top-r[3].top)<1 && r[2].top>r[0].top;
+        }""")
+        assert p.locator("#sky-events .rise-set-icon").count()==2
+        assert p.locator("#sky-moon-events .rise-set-icon").count()==2
+        assert p.locator("#sky-moon-events > div").first.evaluate("e=>getComputedStyle(e).backgroundColor===getComputedStyle(document.querySelector('#sky-events > div')).backgroundColor")
         assert p.evaluate(
             "document.querySelector('#sky-dialog').scrollWidth<=document.querySelector('#sky-dialog').clientWidth"
         )

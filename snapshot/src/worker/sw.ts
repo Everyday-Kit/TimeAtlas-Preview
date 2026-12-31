@@ -75,7 +75,9 @@ async function report(count: number, state: string) {
 }
 // Only the document, entry, stylesheet and fonts are essential for first install.
 const isDeferred = (url: string) =>
-  !/\/(?:index\.html|assets\/(?:index|style)-[^/]+\.(?:css|js)|fonts\/[^/]+)\?/.test(url);
+  !/\/(?:index\.html|assets\/(?:index|style)-[^/]+\.(?:css|js)|fonts\/[^/]+)\?/.test(
+    url,
+  );
 let scan: Promise<void> | null = null;
 function prepare(mode: Mode): Promise<void> {
   if (scan) {
@@ -86,15 +88,15 @@ function prepare(mode: Mode): Promise<void> {
       return current.catch(() => prepare(mode));
     return current;
   }
+  let count = 0;
   scan = (async () => {
+    await report(0, "preparing");
     const cache = await caches.open(CACHE);
     // A first install can activate with clocks and the generic skyline. Never
     // depend on CacheStorage surviving a rejected WebKit install.
     const core = mode === "first";
     const queue = [...assets.keys()].filter((url) => !core || !isDeferred(url));
     const target = queue.length;
-    let count = 0;
-    await report(0, "preparing");
     async function run() {
       while (queue.length) {
         const url = queue.shift()!;
@@ -115,11 +117,16 @@ function prepare(mode: Mode): Promise<void> {
       [...assets.keys()].every(
         (url) => stored.has(url) || (core && isDeferred(url)),
       );
-    await report(count, ok ? (core ? "preparing" : "ready") : "incomplete");
     if (!ok) throw Error("Incomplete TimeAtlas cache");
-  })().finally(() => {
-    scan = null;
-  });
+    await report(count, core ? "preparing" : "ready");
+  })()
+    .catch(async (error) => {
+      await report(count, "incomplete");
+      throw error;
+    })
+    .finally(() => {
+      scan = null;
+    });
   return scan;
 }
 worker.addEventListener("install", (event) => {
@@ -165,13 +172,16 @@ worker.addEventListener("fetch", (event) => {
   if (!assets.has(key)) return;
   event.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE);
       try {
+        const cache = await caches.open(CACHE);
         return await resource(cache, key, "repair", true);
       } catch {
         await report(0, "incomplete");
         // A newer deployment can replace an evicted shell only as a whole navigation.
-        return key === INDEX ? fetch(req) : Response.error();
+        if (key === INDEX) return fetch(req);
+        // Storage may be unavailable even though this deployment is reachable.
+        const network = await fetch(req);
+        return (await verified(network, key)) ? network : Response.error();
       }
     })(),
   );

@@ -1,3 +1,4 @@
+import { expandCalendar } from "../src/services/calendar-wire.mjs";
 import { checkPerformance } from "./performance.mjs";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -55,7 +56,7 @@ for (const file of files.filter(
   (p) => p.startsWith("assets/") && p.endsWith(".js"),
 )) {
   for (const [, path] of read(file).matchAll(
-    /["'](\.\/[\w.-]+\.js(?:\?[^"']*)?)["']/g,
+    /["'](\.\/[\w.-]+\.(?:js|css)(?:\?[^"']*)?)["']/g,
   ))
     if (path !== "./sw.js") check(path, base + file);
 }
@@ -67,6 +68,47 @@ for (const line of readFileSync("tests/fixtures/legacy.sha256", "utf8")
     createHash("sha256").update(readFileSync(file)).digest("hex"),
     digest,
     file,
+  );
+}
+const calendarIndex = JSON.parse(read("holidays/index.json"));
+const sourceIndex = JSON.parse(
+  readFileSync("public/holidays/index.json", "utf8"),
+);
+assert.deepEqual(Object.keys(calendarIndex), Object.keys(sourceIndex));
+// Include comparative fixtures without a catalogue city (Scotland and Wales).
+const packedAreas = new Map();
+for (const file of files.filter((f) =>
+  /^holidays\/(?!index\.)[^/]+\.json$/.test(f),
+)) {
+  const payload = JSON.parse(read(file));
+  for (const data of payload.area ? [payload] : Object.values(payload)) {
+    assert(!packedAreas.has(data.area), data.area);
+    packedAreas.set(data.area, payload.area ? data : expandCalendar(data));
+  }
+}
+for (const file of readdirSync("public/holidays")) {
+  if (!file.endsWith(".json") || file === "index.json") continue;
+  const area = file.slice(0, -5);
+  assert.deepEqual(
+    packedAreas.get(area),
+    JSON.parse(readFileSync("public/holidays/" + file, "utf8")),
+  );
+  packedAreas.delete(area);
+}
+assert.equal(packedAreas.size, 0);
+for (const [city, area] of Object.entries(sourceIndex)) {
+  const route = calendarIndex[city];
+  const file = Array.isArray(route) ? route[0] : route;
+  const data = JSON.parse(read("holidays/" + file + ".json"));
+  assert.equal((Array.isArray(route) ? data[area] : data).area, area);
+}
+const entry = read(files.find((f) => /^assets\/index-.*\.js$/.test(f)));
+for (const path of files.filter(
+  (p) => p.endsWith(".css") && !html.includes(p),
+)) {
+  assert.ok(
+    entry.includes(path.slice(7)) && entry.includes("?v=" + version),
+    "Missing deferred CSS " + path,
   );
 }
 console.log(

@@ -5,13 +5,25 @@
   gap: 12px;
   align-items: end;
 }
-.atlas-clock-settings-pair .field {
-  min-width: 0;
+.atlas-clock-settings-pair .atlas-duration-field {
+  margin: 14px 0;
 }
-.atlas-clock-settings-pair select {
-  width: 100%;
-  min-width: 0;
+.atlas-clock-settings-pair .atlas-duration-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.atlas-clock-settings-pair .atlas-duration-options label > span {
+  min-height: calc(var(--button-height-normal) - 2px);
+  height: auto;
+  padding: 2px;
   box-sizing: border-box;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .atlas-clock-settings-pair {
+    gap: 8px;
+  }
 }
 
 #home-source[hidden],
@@ -53,6 +65,7 @@
   padding-top: 12px;
   padding-bottom: 12px;
 }
+#profile-dialog .atlas-fixed-footer,
 #settings-dialog .atlas-fixed-footer,
 #city-dialog .atlas-fixed-footer {
   flex: 0 0 auto;
@@ -109,6 +122,7 @@
 }
 @media (max-width: 360px) {
   #city-dialog .atlas-dialog-body,
+  #profile-dialog .atlas-fixed-footer,
   #settings-dialog .atlas-fixed-footer,
   #city-dialog .atlas-fixed-footer {
     padding-inline: 14px;
@@ -117,9 +131,9 @@
 
 #city-dialog #home-locate {
   box-sizing: border-box;
-  min-height: 38px;
-  padding: 8px 12px;
-  font-size: inherit;
+  min-height: var(--button-height-normal);
+  padding: 4px 10px;
+  font-size: 13px;
   line-height: 1.2;
 }
 #city-dialog #home-browser-cities {
@@ -167,7 +181,11 @@
 }
 
 .atlas-city-details-trigger {
-  display: inline;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.3em;
+  text-shadow: inherit;
   appearance: none;
   background: transparent;
   border: 0;
@@ -180,8 +198,14 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.atlas-city-details-trigger:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-  border-radius: 3px;
+.atlas-city-details-trigger::after {
+  content: "";
+  flex: none;
+  width: 0.32em;
+  height: 0.32em;
+  border: solid currentColor;
+  border-width: 0 1.7px 1.7px 0;
+  transform: translateY(-0.09em) rotate(45deg);
+  margin-right: 0.1em;
+  opacity: 0.75;
 }

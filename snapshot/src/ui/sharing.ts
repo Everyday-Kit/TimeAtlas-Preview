@@ -6,6 +6,7 @@ import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
 import type { ShareImage } from "./share-image";
 export function mountSharing({
+  withTools,
   state,
   instant,
   lockedShare,
@@ -31,7 +32,10 @@ export function mountSharing({
   | "clockLabel"
   | "dateText"
   | "name"
-> & Pick<ShareImage, "artwork" | "prepareAstronomy" | "prepareCard" | "addSolarRows" | "diskIcon">) {
+> & { withTools: (run: () => void) => void } & Pick<
+    ShareImage,
+    "artwork" | "prepareAstronomy" | "prepareCard" | "addSolarRows" | "diskIcon"
+  >) {
   const M = E.MIN;
   let shareInstant = 0,
     shareIds: readonly string[] = [],
@@ -39,16 +43,27 @@ export function mountSharing({
     sharedMetadata: Metadata = {},
     selectedMeeting: Selection | null = null,
     shareFixedDuration = false;
-  const kindInputs = () => Array.from($("share-kind").querySelectorAll<HTMLInputElement>('input[name="share-kind"]'));
-  const kind = () => kindInputs().find(input => input.checked)?.value || "tool";
+  const kindInputs = () =>
+    Array.from(
+      $("share-kind").querySelectorAll<HTMLInputElement>(
+        'input[name="share-kind"]',
+      ),
+    );
+  const kind = () =>
+    kindInputs().find((input) => input.checked)?.value || "tool";
   function publicURL(kind: string) {
     if (kind === "image") kind = "time";
     const url = new URL("./", location.href);
     url.hash = "";
     if (lockedShare || kind !== "tool") {
       const payload = Q.sharePayload(
-        state, shareInstant, clock("browser-local"), lockedShare ? "time" : kind,
-        shareIds, Q.shareOptions(kind, sharedDuration, shareFixedDuration).duration, sharedMetadata,
+        state,
+        shareInstant,
+        clock("browser-local"),
+        lockedShare ? "time" : kind,
+        shareIds,
+        Q.shareOptions(kind, sharedDuration, shareFixedDuration).duration,
+        sharedMetadata,
       );
       // Old JSON links could contain seconds; preserve their exact fixed instant.
       if (lockedShare && lockedShare.instant % M !== 0) {
@@ -59,11 +74,7 @@ export function mountSharing({
     return url.href;
   }
   function syncShareOptions() {
-    const config = Q.shareOptions(
-      kind(),
-      sharedDuration,
-      shareFixedDuration,
-    );
+    const config = Q.shareOptions(kind(), sharedDuration, shareFixedDuration);
     $("share-duration-field").hidden = !config.choose;
     $("share-duration-summary").hidden = !config.summary;
     $("share-duration-summary").textContent = config.summary
@@ -75,6 +86,7 @@ export function mountSharing({
     $("share-png-layout").hidden = kind() !== "image";
     $("share-export-png").hidden = kind() !== "image";
     $("share-send").hidden = kind() === "image";
+    $("share-export-qr").hidden = kind() === "image";
     return config;
   }
   function refreshShare() {
@@ -106,19 +118,30 @@ export function mountSharing({
     ids: readonly string[],
     end: number | null = null,
   ) {
-    return ids.map(id => {
-      const c = clock(id), start = E.local(ms, c, state.dst),
-        offset = E.effective(ms, c, state.dst);
-      let value = dateText(start) + " " + clockLabel(start);
-      let suffix = "UTC" + E.offsetLabel(offset);
-      if (end !== null) {
-        const finish = E.local(end, c, state.dst), endOffset = E.effective(end, c, state.dst);
-        const sameDate = start.year === finish.year && start.month === finish.month && start.day === finish.day;
-        value += " – " + (sameDate ? "" : dateText(finish) + " ") + clockLabel(finish);
-        if (endOffset !== offset) suffix += " → UTC" + E.offsetLabel(endOffset);
-      }
-      return name(c) + "\n" + value + " (" + suffix + ")";
-    }).join("\n\n");
+    return ids
+      .map((id) => {
+        const c = clock(id),
+          start = E.local(ms, c, state.dst),
+          offset = E.effective(ms, c, state.dst);
+        let value = dateText(start) + " " + clockLabel(start);
+        let suffix = "UTC" + E.offsetLabel(offset);
+        if (end !== null) {
+          const finish = E.local(end, c, state.dst),
+            endOffset = E.effective(end, c, state.dst);
+          const sameDate =
+            start.year === finish.year &&
+            start.month === finish.month &&
+            start.day === finish.day;
+          value +=
+            " – " +
+            (sameDate ? "" : dateText(finish) + " ") +
+            clockLabel(finish);
+          if (endOffset !== offset)
+            suffix += " → UTC" + E.offsetLabel(endOffset);
+        }
+        return name(c) + "\n" + value + " (" + suffix + ")";
+      })
+      .join("\n\n");
   }
   function downloadCalendar(
     start: number,
@@ -185,11 +208,14 @@ export function mountSharing({
     sharedDuration = duration;
     sharedMetadata = Q.meetingMetadata(metadata);
     shareFixedDuration = !!lockedShare || duration !== null;
-    for (const radio of $("share-png-layout").querySelectorAll<HTMLInputElement>("input")) {
+    for (const radio of $(
+      "share-png-layout",
+    ).querySelectorAll<HTMLInputElement>("input")) {
       radio.checked = radio.value === (state.compact ? "compact" : "expanded");
     }
     for (const input of kindInputs()) {
-      input.disabled = !!lockedShare && !["time", "image"].includes(input.value);
+      input.disabled =
+        !!lockedShare && !["time", "image"].includes(input.value);
       input.checked = input.value === kind;
     }
     $("share-duration").querySelector<HTMLInputElement>(
@@ -198,115 +224,203 @@ export function mountSharing({
     refreshShare();
     openDialog("share-dialog");
   }
-  $("share").onclick = () => {
-    const current = instant(),
-      selection = selectedMeeting;
-    if (
-      selection &&
-      selection.start === current &&
-      selection.home === state.home &&
-      selection.ids.every(
-        (id) => id === state.home || state.others.includes(id),
+  $("share").onclick = () =>
+    withTools(() => {
+      const current = instant(),
+        selection = selectedMeeting;
+      if (
+        selection &&
+        selection.start === current &&
+        selection.home === state.home &&
+        selection.ids.every(
+          (id) => id === state.home || state.others.includes(id),
+        )
       )
-    )
-      openShare(
-        current,
-        selection.ids,
-        "time",
-        selection.duration,
-        selection.meta,
-      );
-    else openShare(current, [state.home, ...state.others], "tool", null);
-  };
-  $("share-kind").onchange = refreshShare;
-  $("share-export-png").onclick = async () => {
-    const button = $("share-export-png"), status = $("share-dialog-status");
-    if (button.disabled) return;
-    button.disabled = true;
-    status.textContent = t("Preparing image…", "正在生成图片…");
-    try {
-      const duration = Q.shareOptions("image", sharedDuration, shareFixedDuration).duration;
-      const payload = Q.sharePayload(state, shareInstant, clock("browser-local"), "time", shareIds, duration, sharedMetadata);
-      if (lockedShare) payload.instant = lockedShare.instant;
-      const root = new URL("./", location.href).href, link = publicURL("time");
-      const snapshot = {
-        instant: shareInstant, clocks: shareIds.map(clock), home: state.home,
-        duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format, showPhase: state.showPhase, compact: $("share-png-layout").querySelector<HTMLInputElement>("input:checked")?.value === "compact",
-        chinese: document.documentElement.lang === "zh-CN",
-        artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
-      };
-      const { selectShareQr, exportSharePng } = await import("./share-export");
-      const { qr } = selectShareQr(root, link, payload);
-      await exportSharePng({ ...snapshot, qr });
-      status.textContent = t("PNG ready.", "PNG 已生成。");
-    } catch (error) {
-      status.textContent = error instanceof RangeError
-        ? t("Too many cities or too much text for one PNG / QR code. Reduce the selection or meeting description.", "城市或文字过多，超出单张图片或二维码容量，请减少城市或会议描述。")
-        : t("Unable to export PNG. Try again.", "无法导出 PNG，请重试。");
-    } finally {
-      button.disabled = false;
-    }
-  };
-  $("share-duration").onchange = () => {
-    if (shareFixedDuration) return;
-    const value =
-        $("share-duration").querySelector<HTMLInputElement>(
-          "input:checked",
-        )?.value,
-      d = Number(value);
-    sharedDuration = [15, 30, 60, 120].includes(d) ? d : null;
-    refreshShare();
-  };
-  $("share-send").onclick = async () => {
-    refreshShare();
-    const url = $("share-url").value;
-    if (!url) return;
-    if (navigator.share) {
+        openShare(
+          current,
+          selection.ids,
+          "time",
+          selection.duration,
+          selection.meta,
+        );
+      else openShare(current, [state.home, ...state.others], "tool", null);
+    });
+  function bindShare() {
+    $("share-kind").onchange = refreshShare;
+    $("share-export-png").onclick = async () => {
+      const button = $("share-export-png"),
+        status = $("share-dialog-status");
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = t("Preparing image…", "正在生成图片…");
       try {
-        await navigator.share({
-          title:
-            kind() === "time"
-              ? sharedMetadata.title || "TimeAtlas"
-              : "TimeAtlas",
-          url,
-        });
-        return;
+        const duration = Q.shareOptions(
+          "image",
+          sharedDuration,
+          shareFixedDuration,
+        ).duration;
+        const payload = Q.sharePayload(
+          state,
+          shareInstant,
+          clock("browser-local"),
+          "time",
+          shareIds,
+          duration,
+          sharedMetadata,
+        );
+        if (lockedShare) payload.instant = lockedShare.instant;
+        const root = new URL("./", location.href).href,
+          link = publicURL("time");
+        const snapshot = {
+          instant: shareInstant,
+          clocks: shareIds.map(clock),
+          home: state.home,
+          duration,
+          metadata: { ...sharedMetadata },
+          dst: state.dst,
+          format: state.format,
+          showPhase: state.showPhase,
+          compact:
+            $("share-png-layout").querySelector<HTMLInputElement>(
+              "input:checked",
+            )?.value === "compact",
+          chinese: document.documentElement.lang === "zh-CN",
+          artwork,
+          prepareAstronomy,
+          prepareCard,
+          addSolarRows,
+          diskIcon,
+        };
+        const { selectShareQr, exportSharePng } =
+          await import("./share-export");
+        const { qr } = selectShareQr(root, link, payload);
+        await exportSharePng({ ...snapshot, qr });
+        status.textContent = t("PNG ready.", "PNG 已生成。");
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return;
+        status.textContent =
+          error instanceof RangeError
+            ? t(
+                "Too many cities or too much text for one PNG / QR code. Reduce the selection or meeting description.",
+                "城市或文字过多，超出单张图片或二维码容量，请减少城市或会议描述。",
+              )
+            : t("Unable to export PNG. Try again.", "无法导出 PNG，请重试。");
+      } finally {
+        button.disabled = false;
       }
-    }
-    await copyOrShow(url, $("share-dialog-status"));
-  };
-  $("share-copy-times").onclick = () => {
-    const d = Q.shareOptions(
-      kind(),
-      sharedDuration,
-      shareFixedDuration,
-    ).duration;
-    return copyOrShow(
-      selectedCityText(
+    };
+    $("share-export-qr").onclick = async () => {
+      const button = $("share-export-qr"),
+        status = $("share-dialog-status");
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = t("Preparing QR code…", "正在生成二维码…");
+      try {
+        // Snapshot the share selection before loading export modules. Do not use
+        // the textarea: Copy City Times may have replaced its contents.
+        const selectedKind = kind(),
+          link = publicURL(selectedKind);
+        const root = new URL("./", location.href).href;
+        const fixed =
+          !!lockedShare || selectedKind === "time" || selectedKind === "image";
+        const payload = fixed
+          ? Q.sharePayload(
+              state,
+              shareInstant,
+              clock("browser-local"),
+              "time",
+              shareIds,
+              Q.shareOptions(selectedKind, sharedDuration, shareFixedDuration)
+                .duration,
+              sharedMetadata,
+            )
+          : null;
+        if (payload && lockedShare) payload.instant = lockedShare.instant;
+        const [{ selectShareQr, shareQr }, { exportQrPng }] = await Promise.all(
+          [import("../domain/share-qr"), import("./qr-image")],
+        );
+        // Only fixed-time shares use the compact fragment protocol; live city
+        // groups and the application link must preserve their original meaning.
+        const qr = payload
+          ? selectShareQr(root, link, payload).qr
+          : shareQr(link);
+        await exportQrPng(qr);
+        status.textContent = t("QR code ready.", "二维码已生成。");
+      } catch (error) {
+        status.textContent =
+          error instanceof RangeError
+            ? t(
+                "Link too long for a QR code. Reduce the selection or meeting description.",
+                "链接过长，超出二维码容量，请减少城市或会议描述。",
+              )
+            : t(
+                "Unable to export QR code. Try again.",
+                "无法导出二维码，请重试。",
+              );
+      } finally {
+        button.disabled = false;
+      }
+    };
+    $("share-duration").onchange = () => {
+      if (shareFixedDuration) return;
+      const value =
+          $("share-duration").querySelector<HTMLInputElement>(
+            "input:checked",
+          )?.value,
+        d = Number(value);
+      sharedDuration = Q.MEETING_DURATIONS.includes(d) ? d : null;
+      refreshShare();
+    };
+    $("share-send").onclick = async () => {
+      refreshShare();
+      const url = $("share-url").value;
+      if (!url) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title:
+              kind() === "time"
+                ? sharedMetadata.title || "TimeAtlas"
+                : "TimeAtlas",
+            url,
+          });
+          return;
+        } catch (error) {
+          if (error instanceof Error && error.name === "AbortError") return;
+        }
+      }
+      await copyOrShow(url, $("share-dialog-status"));
+    };
+    $("share-copy-times").onclick = () => {
+      const d = Q.shareOptions(
+        kind(),
+        sharedDuration,
+        shareFixedDuration,
+      ).duration;
+      return copyOrShow(
+        selectedCityText(
+          shareInstant,
+          shareIds,
+          d === null ? null : shareInstant + d * M,
+        ),
+        $("share-dialog-status"),
+      );
+    };
+    $("share-calendar").onclick = () => {
+      const duration = Q.shareOptions(
+        kind(),
+        sharedDuration,
+        shareFixedDuration,
+      ).duration;
+      if (duration === null) return;
+      downloadCalendar(
         shareInstant,
+        shareInstant + duration * M,
         shareIds,
-        d === null ? null : shareInstant + d * M,
-      ),
-      $("share-dialog-status"),
-    );
-  };
-  $("share-calendar").onclick = () => {
-    const duration = Q.shareOptions(
-      kind(),
-      sharedDuration,
-      shareFixedDuration,
-    ).duration;
-    if (duration === null) return;
-    downloadCalendar(
-      shareInstant,
-      shareInstant + duration * M,
-      shareIds,
-      sharedMetadata,
-    );
-  };
-  $("share-close").onclick = () => $("share-dialog").close();
+        sharedMetadata,
+      );
+    };
+    $("share-close").onclick = () => $("share-dialog").close();
+  }
   $("shared-calendar").onclick = () => {
     if (lockedShare?.duration)
       downloadCalendar(
@@ -316,19 +430,20 @@ export function mountSharing({
         lockedShare,
       );
   };
-  $("shared-reshare").onclick = () => {
-    if (lockedShare)
-      openShare(
-        lockedShare.instant,
-        lockedShare.ids,
-        "time",
-        lockedShare.duration,
-      );
-  };
+  $("shared-reshare").onclick = () =>
+    withTools(() => {
+      if (lockedShare)
+        openShare(
+          lockedShare.instant,
+          lockedShare.ids,
+          "time",
+          lockedShare.duration,
+        );
+    });
 
   function choose(selection: Selection | null) {
     selectedMeeting = selection;
   }
 
-  return { localLabel, downloadCalendar, openShare, choose };
+  return { bindShare, localLabel, downloadCalendar, openShare, choose };
 }

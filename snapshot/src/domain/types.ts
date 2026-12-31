@@ -68,7 +68,6 @@ export interface Profile {
   contactStart: Minutes;
   contactEnd: Minutes;
   days: number[];
-  restDates: string[];
 }
 export interface Config {
   home: string;
@@ -79,6 +78,7 @@ export interface Config {
   dst: boolean;
   offsetMode: "home" | "utc";
   compact: boolean;
+  minimalCards?: boolean;
   dockCollapsed: boolean;
   showWork: boolean;
   showDst: boolean;
@@ -94,6 +94,8 @@ export interface Group {
   config: Config;
 }
 export interface Groups {
+  calendars?: import("./calendar").Calendars;
+  calendarVersion?: 1;
   groups: Group[];
   activeGroup: string;
 }

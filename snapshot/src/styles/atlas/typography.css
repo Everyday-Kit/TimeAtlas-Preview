@@ -170,3 +170,4 @@ html[lang="zh-CN"]
   font-weight: 450;
   font-variant-numeric: tabular-nums;
 }
+.atlas-home-offset-amount,#atlas-time-offset,#atlas-collapsed-offset {font-variant-numeric:tabular-nums;white-space:pre}

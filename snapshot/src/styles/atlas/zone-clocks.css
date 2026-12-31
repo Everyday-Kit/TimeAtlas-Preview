@@ -5,14 +5,9 @@
   margin: 0 0 4px;
 }
 .atlas-clock-category .atlas-btn {
-  padding: 7px 3px;
+  padding: 4px 3px;
   font-size: 12px;
   min-width: 0;
-}
-.atlas-clock-category .atlas-btn[aria-pressed="true"] {
-  background: #174bd1;
-  border-color: #174bd1;
-  color: #fff;
 }
 .atlas-card[data-clock-type="zone"] .atlas-city,
 .atlas-card[data-clock-type="fixed"] .atlas-city {

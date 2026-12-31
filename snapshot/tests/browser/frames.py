@@ -13,7 +13,9 @@ def serve(path):
  Thread(target=server.serve_forever,daemon=True).start()
  return f'http://127.0.0.1:{server.server_port}/'
 urls={'new':serve(h.root)}
-if len(sys.argv)>2:urls['old']=serve(Path(sys.argv[2]))+'tools/time-atlas/'
+if len(sys.argv)>2:
+ old=Path(sys.argv[2])
+ urls['old']=serve(old)+('' if (old/'sw.js').is_file() else 'tools/time-atlas/')
 with sync_playwright() as pw:
  b=h.launch(pw,False)
  for n in [6,32]:

@@ -14,7 +14,7 @@ import {
 } from "../domain/paths";
 import { local, offset, offsetLabel, MIN } from "../domain/engine";
 import { svg, t } from "./dom";
-import { drawDisk, diskIcon } from "./sky-labels";
+import { drawDisk, diskIcon, riseSetIcon, seasonColors } from "./sky-labels";
 import { chartInput } from "./chart-input";
 import type { Ports } from "./ports";
 
@@ -38,7 +38,7 @@ export function pathChart(
       class: "astro-plot polar",
       role: "slider",
       tabindex: 0,
-      "aria-label": t("Sky path time", "天空轨迹时间"),
+      "aria-label": t("Sky Path Time", "天空轨迹时间"),
       "aria-valuemin": 0,
       "aria-valuemax": Math.ceil((end - start) / MIN) - 1,
     });
@@ -105,8 +105,9 @@ export function pathChart(
     legend = document.createElement("div"),
     use = document.createElement("button");
   read.className = "astro-values";
-  note.className = legend.className = "hint";
-  use.className = "atlas-btn";
+  note.className = "hint";
+  legend.className = "hint season-grid";
+  use.className = "atlas-btn astro-use";
   use.textContent = t("Use Time", "使用此时间");
   use.hidden = !!ports.lockedShare;
   use.onclick = () => {
@@ -161,7 +162,7 @@ export function pathChart(
     tracks.replaceChildren();
     lines = [];
     legend.replaceChildren();
-    const events: string[] = [];
+    const events: HTMLElement[] = [];
     const line = (arc: Point[], stroke: string, dash = "") =>
       tracks.append(
         svg("path", {
@@ -184,7 +185,7 @@ export function pathChart(
         t("Winter", "冬至"),
       ];
       seasons(+day.slice(0, 4), site.zone).forEach((date, i) => {
-        const stroke = ["#339779", "#cc7720", "#ad6494", "#5480bf"][i]!;
+        const stroke = seasonColors[i]!;
         for (const a of arcs(date, site, "sun")) line(a, stroke, "4 3");
         const item = document.createElement("span");
         item.style.color = stroke;
@@ -207,12 +208,12 @@ export function pathChart(
       lines.push(...all);
       if (!points.length) continue;
       const high = points.reduce((a, b) => (a.alt > b.alt ? a : b));
-      const labels = [];
+      const labels: HTMLElement[] = [];
       for (const arc of all) {
         line(arc, stroke);
-        for (const [p, title] of [
-          [arc[0]!, t("Rise", "升")],
-          [arc.at(-1)!, t("Set", "落")],
+        for (const [p, rise] of [
+          [arc[0]!, true],
+          [arc.at(-1)!, false],
         ] as const)
           if (p.alt === 0) {
             tracks.append(
@@ -225,7 +226,11 @@ export function pathChart(
                 "stroke-width": 1.8,
               }),
             );
-            labels.push(title + " " + time(p.at));
+            const item = document.createElement("span");
+            item.className = "rise-set-label";
+            const title = body === "sun" ? (rise ? t("Sunrise", "日出") : t("Sunset", "日落")) : (rise ? t("Moonrise", "月升") : t("Moonset", "月落"));
+            item.append(riseSetIcon(body === "moon", rise), title + " " + time(p.at));
+            labels.push(item);
           }
         const i = Math.floor(arc.length * 0.35),
           p = arc[i]!,
@@ -255,22 +260,14 @@ export function pathChart(
           transform: "translate(" + high.x + " " + high.y + ")",
         }),
       );
-      events.push(
-        names[body] +
-          "  " +
-          [
-            ...labels,
-            "◆ " + time(high.at) + " " + high.alt.toFixed(1) + "°",
-          ].join(" · "),
-      );
+      const row = document.createElement("div");
+      row.className = "path-events";
+      const peak = document.createElement("span");
+      peak.textContent = names[body] + " ◆ " + time(high.at) + " " + high.alt.toFixed(1) + "°";
+      row.append(...labels, peak);
+      events.push(row);
     }
-    note.textContent = [
-      t(
-        "Altitude / azimuth · ○ center at 0° · ◆ highest",
-        "高度 / 方位 · ○ 中心过 0° · ◆ 最高点",
-      ),
-      ...events,
-    ].join("\n");
+    note.replaceChildren(t("Altitude / Azimuth · ○ Horizon at 0° · ◆ Highest Point", "高度 / 方位 · ○ 地平线 0° · ◆ 最高点"), ...events);
     show(at);
   }
   chartInput(

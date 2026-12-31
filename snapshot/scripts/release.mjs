@@ -1,8 +1,10 @@
+import { packCalendars } from "./pack-calendars.mjs";
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import { version } from "./version.mjs";
 const dir = "dist/";
+packCalendars(dir);
 const files = readdirSync(dir, { recursive: true })
   .filter((p) => statSync(dir + p).isFile() && p !== "sw.js")
   .sort();
@@ -29,7 +31,7 @@ for (const js of files.filter(
   write(
     js,
     read(js).replace(
-      /(["'])(\.\/([\w.-]+\.js))\1/g,
+      /(["'])(\.\/([\w.-]+\.(?:js|css)))\1/g,
       (match, quote, url, name) =>
         files.includes("assets/" + name) ? quote + url + suffix + quote : match,
     ),
@@ -50,8 +52,14 @@ write(
     'content="' + String(bytes).padStart(10, "0") + '"',
   ),
 );
+// The worker visits manifest entries in insertion order. Start large transfers
+// first so small ones can finish in parallel under the three-request limit.
+// Use the existing lexical order to break ties deterministically.
+const bySize = [...files].sort(
+  (a, b) => statSync(dir + b).size - statSync(dir + a).size,
+);
 const hashes = Object.fromEntries(
-  files.map((p) => [
+  bySize.map((p) => [
     "./" + p + suffix,
     createHash("sha256")
       .update(readFileSync(dir + p))

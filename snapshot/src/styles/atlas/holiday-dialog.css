@@ -1,0 +1,266 @@
+#profile-dialog {
+  height: min(700px, 85dvh, calc(100dvh - 28px));
+}
+#profile-dialog .atlas-dialog-body {
+  flex: 1;
+  padding-block: 10px;
+}
+#profile-dialog [hidden] {
+  display: none !important;
+}
+
+.holiday-tools,
+.city-year {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#profile-dialog .calendar-tabs {
+  margin: 10px 14px 4px;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+#profile-dialog .calendar-tabs button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#profile-dialog .profile-section {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 12px;
+}
+#profile-dialog .profile-section h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+#profile-dialog .profile-section .field {
+  margin-block: 0 8px;
+}
+#profile-dialog .atlas-time-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#profile-dialog .atlas-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+#profile-dialog .atlas-weekdays label {
+  display: block;
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+#profile-dialog .atlas-weekdays input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#profile-dialog .atlas-weekdays label > span {
+  display: grid;
+  place-items: center;
+  min-height: var(--button-height-small);
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+#profile-dialog .atlas-weekdays input:checked + span {
+  background: var(--button-fill-primary);
+  color: var(--button-fill-primary-text);
+  border-color: var(--button-fill-primary-border);
+}
+#profile-dialog .atlas-weekdays input:focus-visible + span {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.holiday-settings {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.holiday-settings > summary {
+  cursor: pointer;
+  min-height: 24px;
+  line-height: 1.6;
+}
+.holiday-settings-status {
+  display: block;
+}
+.holiday-settings[open] .holiday-settings-status {
+  display: none;
+}
+.holiday-settings-body {
+  padding-top: 6px;
+}
+.holiday-tools {
+  align-items: stretch;
+}
+.holiday-tools .atlas-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.holiday-tools:not(.astro-tabs) [aria-pressed="true"] {
+  background: var(--button-fill-primary);
+  color: var(--button-fill-primary-text);
+  border-color: var(--button-fill-primary);
+}
+.city-year strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.city-year select,
+.city-year button {
+  font: inherit;
+  min-height: var(--button-height-normal);
+  padding: 4px 8px;
+}
+.city-year select {
+  max-width: 6em;
+  width: auto;
+}
+.holiday-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--button-height-normal);
+  font-size: 14px;
+}
+.holiday-check input {
+  width: auto;
+  flex: none;
+}
+.year-view,
+.holiday-row,
+.holiday-info {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.year-view {
+  padding-top: 12px;
+}
+.year-view small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.holiday-info {
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+.holiday-row {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+  gap: 3px;
+}
+.holiday-tools .atlas-btn,
+.holiday-row .atlas-btn {
+  min-height: var(--button-height-small);
+  padding: 3px 5px;
+}
+.holiday-row .holiday-jump,
+.holiday-info .next-holiday {
+  text-align: left;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.holiday-info .next-holiday {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  min-height: var(--button-height-small);
+  padding: 2px 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.holiday-info .next-holiday > span {
+  font-weight: 500;
+}
+.holiday-info .next-holiday > strong {
+  font-weight: 650;
+}
+.holiday-details > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+  min-height: 24px;
+}
+.holiday-details-body {
+  display: grid;
+  gap: 7px;
+  margin-top: 4px;
+}
+.holiday-row .holiday-jump {
+  border: none;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  color: var(--brand);
+  justify-content: flex-start;
+}
+.holiday-edit-fields .field {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.holiday-edit-fields [role="alert"] {
+  color: var(--danger);
+}
+.holiday-source summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+  min-height: 24px;
+}
+
+/* Match the City Details tabs; Add opens a dialog instead of selecting a filter. */
+.holiday-filter-tabs {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.holiday-filter-tabs button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.holiday-edit-fields {
+  display: grid;
+  gap: 10px;
+  padding-block: 12px;
+}
+#holiday-edit-dialog .atlas-duration-field {
+  margin: 0;
+}
+#holiday-type {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#holiday-edit-dialog > .atlas-fixed-footer {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.holiday-edit-fields [role="alert"]:empty {
+  display: none;
+}

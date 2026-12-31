@@ -1,0 +1,75 @@
+.atlas-duration-field {
+  min-width: 0;
+  padding: 0;
+  margin: 14px 0;
+  border: 0;
+}
+.atlas-duration-field legend {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.atlas-duration-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  isolation: isolate;
+}
+.atlas-duration-options label {
+  position: relative;
+  display: block;
+  text-align: center;
+  cursor: pointer;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-sizing: border-box;
+}
+.atlas-duration-options label + label {
+  margin-left: -1px;
+}
+.atlas-duration-options label:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.atlas-duration-options label:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.atlas-duration-options label:has(input:checked) {
+  background: var(--button-fill-primary);
+  border-color: var(--button-fill-primary-border);
+  z-index: 1;
+}
+.atlas-duration-options input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  clip-path: inset(50%);
+  padding: 0;
+  margin: 0;
+}
+.atlas-duration-options label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--button-height-normal) - 2px);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.atlas-duration-options input:checked + span {
+  background: transparent;
+  color: var(--button-fill-primary-text);
+}
+.atlas-duration-options input:focus-visible + span {
+  outline: 2px solid var(--brand);
+  outline-offset: -3px;
+}
+.atlas-duration-options label:has(input:focus-visible) {
+  z-index: 2;
+}
+.atlas-duration-options label > span {
+  border-radius: inherit;
+}

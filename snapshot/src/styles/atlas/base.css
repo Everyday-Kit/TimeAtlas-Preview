@@ -1,3 +1,37 @@
+/* Directional elevation shared by the toolbar and city cards. */
+:root {
+  --button-height-small: 28px;
+  --button-height-normal: 34px;
+  --button-height-toolbar: 40px;
+  --button-height-footer: 40px;
+  --card-border-background-weight: 82%;
+  --button-fill-primary: #163c60;
+  --button-fill-primary-hover: #1b476f;
+  --button-fill-primary-pressed: #12324f;
+  --button-fill-primary-text: #fff;
+  --button-fill-primary-border: var(--button-fill-primary);
+  --atlas-toolbar-shadow: 1px 1px 1px #19354d0d, 2px 3px 3px #19354d2e;
+  --atlas-toolbar-pressed-shadow: 0 1px 1px #19354d0d, 1px 2px 2px #19354d24;
+  --atlas-card-shadow: 2px 2px 2px #19354d29, 5px 6px 5px #19354d59;
+}
+:root[data-theme="dark"] {
+  --button-fill-primary-border: #6589aa;
+  --atlas-toolbar-shadow: 1px 1px 1px #0002, 2px 3px 3px #0005;
+  --atlas-toolbar-pressed-shadow: 0 1px 1px #0002, 1px 2px 2px #0004;
+  --atlas-card-shadow: 2px 2px 2px #0005, 5px 6px 5px #000a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --button-fill-primary-border: #6589aa;
+    --atlas-toolbar-shadow: 1px 1px 1px #0002, 2px 3px 3px #0005;
+    --atlas-toolbar-pressed-shadow: 0 1px 1px #0002, 1px 2px 2px #0004;
+    --atlas-card-shadow: 2px 2px 2px #0005, 5px 6px 5px #000a;
+  }
+}
+/* Keep touch scrolling and gestures, but disable page pinch zoom. */
+html {
+  touch-action: pan-x pan-y;
+}
 .atlas-main {
   max-width: 1160px;
   margin: auto;
@@ -28,18 +62,31 @@
   flex-wrap: wrap;
 }
 .atlas-btn {
+  box-sizing: border-box;
+  min-height: var(--button-height-normal);
+  line-height: 1.25;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 9px 13px;
+  padding: 4px 10px;
   color: var(--ink);
   font-weight: 600;
   white-space: nowrap;
 }
-.atlas-btn.primary {
-  background: #174bd1;
-  color: white;
-  border-color: #174bd1;
+.atlas-btn.primary,
+.atlas-group-tab[aria-pressed="true"],
+.atlas-clock-category .atlas-btn[aria-pressed="true"] {
+  background: var(--button-fill-primary);
+  color: var(--button-fill-primary-text);
+  border-color: var(--button-fill-primary-border);
+}
+@media (hover: hover) {
+  :is(.atlas-btn.primary, .atlas-group-tab[aria-pressed="true"], .atlas-clock-category .atlas-btn[aria-pressed="true"]):enabled:hover {
+    background: var(--button-fill-primary-hover);
+  }
+}
+:is(.atlas-btn.primary, .atlas-group-tab[aria-pressed="true"], .atlas-clock-category .atlas-btn[aria-pressed="true"]):enabled:active {
+  background: var(--button-fill-primary-pressed);
 }
 .atlas-cards {
   display: grid;
@@ -53,11 +100,12 @@
   min-height: var(--card-height);
   overflow: hidden;
   border-radius: 18px;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(0 0 0 / 18%);
+  border-color: color-mix(in srgb, rgb(var(--atlas-card-rgb)) var(--card-border-background-weight), black);
   --atlas-card-rgb: 228, 240, 255;
   background: rgb(var(--atlas-card-rgb));
   color: #16395c;
-  box-shadow: var(--shadow);
+  box-shadow: var(--atlas-card-shadow);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
@@ -66,20 +114,46 @@
 .atlas-card[data-period="night"] {
   --atlas-card-rgb: 22, 60, 96;
   color: #f1f7ff;
-  border-color: #2e5273;
 }
 .atlas-card[data-period="dusk"] {
   --atlas-card-rgb: 243, 228, 216;
   color: #623e31;
-  border-color: #e1ccba;
 }
 .atlas-card .atlas-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 12px;
   position: relative;
   z-index: 1;
+}
+/* Both columns contribute their natural height. Their content may cross the
+   center line, but the outer card still clips artwork and swipe overflow. */
+.atlas-card-top > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: visible;
+}
+.atlas-card-top > div:first-child {
+  align-items: flex-start;
+  text-align: left;
+}
+.atlas-card-top > .atlas-city {
+  align-items: flex-end;
+}
+.atlas-card-top :is(.atlas-clock-line, .atlas-home, .atlas-meeting-end,
+  .atlas-city h2, .atlas-date, .atlas-offset, .atlas-clock-change) {
+  width: max-content;
+  max-width: 100cqi;
+}
+/* Only actual children, not the empty half-column, should intercept a click
+   on content extending from the other column. */
+.atlas-card-top > div {
+  pointer-events: none;
+}
+.atlas-card-top > div > * {
+  pointer-events: auto;
 }
 .atlas-time {
   font-size: clamp(41px, 6vw, 62px);
@@ -144,20 +218,20 @@
 }
 .atlas-landmark {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
   opacity: 1;
   flex: 1 1 0;
   min-width: 0;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: block;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.3;
 }
 .atlas-home {
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.25;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   margin-top: 4px;
@@ -190,7 +264,7 @@
 }
 .atlas-dock-head .atlas-btn {
   font-size: 13px;
-  padding: 6px 10px;
+  padding: 4px 10px;
 }
 .atlas-live {
   font-size: 12px;
@@ -235,7 +309,7 @@
 }
 .atlas-ruler-controls button {
   font-size: 13px;
-  padding: 6px 10px;
+  padding: 4px 10px;
 }
 .atlas-dialog {
   border: 1px solid var(--line);
@@ -281,6 +355,7 @@
   width: 100%;
   max-width: 100%;
 }
+.atlas-dialog select { min-height: var(--button-height-normal); padding-block: 4px; }
 .atlas-dialog input[type="checkbox"] {
   width: auto;
 }
@@ -373,7 +448,7 @@
   }
   .atlas-dock-head .atlas-btn,
   .atlas-ruler-controls button {
-    padding: 5px 8px;
+    padding: 4px 8px;
     font-size: 12px;
   }
 }
@@ -391,12 +466,10 @@
 :root[data-theme="dark"] .atlas-card[data-period="day"] {
   --atlas-card-rgb: 37, 59, 80;
   color: #e4f1ff;
-  border-color: #3b536d;
 }
 :root[data-theme="dark"] .atlas-card[data-period="dusk"] {
   --atlas-card-rgb: 80, 59, 54;
   color: #ffe8d7;
-  border-color: #73544b;
 }
 :root[data-theme="dark"] .atlas-card[data-period="day"] .atlas-sky {
   color: #a4c9e5;
@@ -408,12 +481,10 @@
   :root:not([data-theme]) .atlas-card[data-period="day"] {
     --atlas-card-rgb: 37, 59, 80;
     color: #e4f1ff;
-    border-color: #3b536d;
   }
   :root:not([data-theme]) .atlas-card[data-period="dusk"] {
     --atlas-card-rgb: 80, 59, 54;
     color: #ffe8d7;
-    border-color: #73544b;
   }
   :root:not([data-theme]) .atlas-card[data-period="day"] .atlas-sky {
     color: #a4c9e5;
@@ -421,4 +492,22 @@
   :root:not([data-theme]) .atlas-card[data-period="dusk"] .atlas-sky {
     color: #e8b897;
   }
+}
+
+/* Align the labels by their text baselines, not their box centers. */
+.atlas-home:has(> .atlas-work-status) {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.atlas-home > .atlas-home-icon {
+  align-self: center;
+  flex: none;
+}
+.atlas-home > .atlas-work-status {
+  font: inherit;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: normal;
 }

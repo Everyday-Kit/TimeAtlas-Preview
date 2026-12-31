@@ -52,7 +52,7 @@ def run(browser, url, count):
             }
             const samples = []
             for(let i=0; i<4; i++) {
-                click('profiles-open')
+                grid.querySelector('.atlas-city-details-trigger').click()
                 document.getElementById('profile-note').value = 'Note ' + i
                 const profile = await save('profile-save')
                 if(grid.querySelector('.atlas-city-note').textContent !== 'Note '+i) throw Error('profile')
@@ -61,7 +61,7 @@ def run(browser, url, count):
                     .find(b => b.textContent.includes('Almaty'))
                 option.click()
                 const add = await save('city-save')
-                grid.querySelector('[data-city-id="almaty"] .modify').click()
+                grid.querySelector('[data-city-id="almaty"] .atlas-city-details-trigger').click(); click('profile-delete'); click('remove-confirm')
                 await frames()
                 if(i) samples.push({profile,add})
             }
@@ -71,7 +71,9 @@ def run(browser, url, count):
             const box = tail.getBoundingClientRect()
             if(box.top >= innerHeight || box.bottom <= 0 || !tail.querySelector('.atlas-time span').offsetHeight)
                 throw Error('Clock did not render after scrolling')
-            click('sort')
+            click('settings')
+            document.querySelector('#city-cards-section').open=true
+            click('reorder-cities')
             if([...grid.children].some(el => !el.offsetHeight || getComputedStyle(el).contentVisibility==='auto'))
                 throw Error('Unmeasured row during sorting')
             click('sort')

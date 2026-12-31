@@ -33,6 +33,11 @@ with sync_playwright() as pw:
         pick = p.locator(".region-picker")
         pick.wait_for()
         expect(pick.locator("option")).to_have_count(420)
+        if mobile:
+            expect(pick.locator('option[value="Africa/Abidjan"]')).to_have_text("非洲 · 阿比让")
+            expect(pick.locator('option[value="Asia/Kathmandu"]')).to_have_text("亚洲 · 加德满都")
+        else:
+            expect(pick.locator('option[value="Africa/Abidjan"]')).to_have_text("Africa/Abidjan")
         assert p.get_attribute("#play-time", "aria-pressed") == "true"
         click("#play-time")
         canvas = p.locator("#daylight canvas")
@@ -53,9 +58,10 @@ with sync_playwright() as pw:
             pick.input_value() == "Africa/Maseru"
             and p.input_value(".day-info select") == "london"
         )
-        assert "2×" in p.inner_text(".map-tools")
+        reset = p.locator(".map-tools button").nth(2)
+        expect(reset).to_have_attribute("title", ("重置视图" if mobile else "Reset View") + " · 2×")
         canvas.press("Home")
-        assert "1×" in p.inner_text(".map-tools")
+        expect(reset).to_have_attribute("title", ("重置视图" if mobile else "Reset View") + " · 1×")
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         click(".day-close")
         assert not p.locator(".region-picker").count()

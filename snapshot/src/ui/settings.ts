@@ -19,7 +19,7 @@ export function mountSettings(
     resetLocation,
     resetSelection,
     refreshGroup,
-    sorting,
+    ensureTools,
   }: Pick<
     Ports,
     "state" | "lockedShare" | "openDialog" | "update" | "finishMotion"
@@ -33,13 +33,14 @@ export function mountSettings(
       resetLocation: () => void;
       resetSelection: () => void;
       refreshGroup: () => void;
+      ensureTools: () => Promise<void>;
       sorting: () => boolean;
     },
 ) {
   function localizeOptions() {
-    $("sort-label").textContent = sorting()
-      ? t("Done", "完成")
-      : t("Sort", "排序");
+    $("sort-label").textContent = t("Done", "完成");
+    $("sort").title = t("Finish Reordering", "完成排序");
+    $("sort").setAttribute("aria-label", $("sort").title);
     $("step").setAttribute("aria-label", t("Ruler Step", "刻度步长"));
     for (const option of document.querySelectorAll<HTMLOptionElement>(
       "#settings-dialog option[data-en], #step option[data-en]",
@@ -54,21 +55,29 @@ export function mountSettings(
     ).querySelectorAll<HTMLInputElement>('input[name="atlas-typography"]'))
       radio.checked = radio.value === mode;
   }
+  function syncRadio(id: "hour-format" | "offset-mode", value: string) {
+    for (const input of $(id).querySelectorAll<HTMLInputElement>('input[type="radio"]'))
+      input.checked = input.value === value;
+  }
+  function radioValue(id: "hour-format" | "offset-mode") {
+    return $(id).querySelector<HTMLInputElement>("input:checked")?.value;
+  }
   function syncSettings() {
     syncTypography();
     syncCompactView();
     syncDock();
     localizeOptions();
     syncSky();
+    $("minimal-cards").checked = !!state.minimalCards;
     $("show-work").checked = state.showWork;
     $("show-solar").checked = state.showSolar;
     $("show-phase").checked = state.showPhase;
     $("show-dst").checked = state.showDst;
     $("animate-sky").checked = state.animateSky;
     $("step").value = String(state.step);
-    $("hour-format").value = String(state.format);
+    syncRadio("hour-format", String(state.format));
     $("dst").checked = state.dst;
-    $("offset-mode").value = state.offsetMode;
+    syncRadio("offset-mode", state.offsetMode);
   }
   function openSettings() {
     if (lockedShare) return;
@@ -121,6 +130,7 @@ export function mountSettings(
     "dst",
     "offset-mode",
     "show-work",
+    "minimal-cards",
     "show-solar",
     "show-phase",
     "show-dst",
@@ -129,15 +139,17 @@ export function mountSettings(
     $(id).onchange = () => {
       actions.preferences({
         step: Number($("step").value),
-        format: $("hour-format").value === "12" ? 12 : 24,
-        offsetMode: $("offset-mode").value === "utc" ? "utc" : "home",
+        format: radioValue("hour-format") === "12" ? 12 : 24,
+        offsetMode: radioValue("offset-mode") === "utc" ? "utc" : "home",
         dst: $("dst").checked,
+        minimalCards: $("minimal-cards").checked,
         showWork: $("show-work").checked,
         showSolar: $("show-solar").checked,
         showPhase: $("show-phase").checked,
         showDst: $("show-dst").checked,
         animateSky: $("animate-sky").checked,
       });
+      syncCompactView();
       syncSky();
       update();
     };
@@ -166,6 +178,24 @@ export function mountSettings(
     },
     { signal },
   );
+  let resetBound = false;
+  $("reset-cities").onclick = async () => {
+    try {
+      await ensureTools();
+    } catch {
+      $("reset-cities").textContent = t("Retry Reset", "重试重置");
+      return;
+    }
+    if (signal.aborted || !$("settings-dialog").open) return;
+    if (!resetBound) {
+      bindReset();
+      resetBound = true;
+    }
+    for (const b of resetInputs()) b.checked = false;
+    $("reset-groups-choice").disabled = state.groups.length < 2;
+    syncReset();
+    openDialog("reset-dialog");
+  };
   const resetInputs = () =>
     Array.from(
       $("reset-options").querySelectorAll<HTMLInputElement>(
@@ -175,50 +205,46 @@ export function mountSettings(
   function syncReset() {
     $("reset-confirm").disabled = !resetInputs().some((b) => b.checked);
   }
-  $("reset-cities").onclick = () => {
-    for (const b of resetInputs()) b.checked = false;
-    $("reset-groups-choice").disabled = state.groups.length < 2;
-    syncReset();
-    openDialog("reset-dialog");
-  };
-  $("reset-options").addEventListener("change", syncReset, { signal });
-  $("reset-select-all").onclick = () => {
-    const boxes = resetInputs().filter(
-        (b) => b.value !== "groups" && !b.disabled,
-      ),
-      all = boxes.every((b) => b.checked);
-    for (const b of boxes) b.checked = !all;
-    syncReset();
-  };
-  $("reset-cancel").onclick = () => $("reset-dialog").close();
-  $("reset-confirm").onclick = () => {
-    const selected = new Set(
-      resetInputs()
-        .filter((b) => b.checked && !b.disabled)
-        .map((b) => b.value),
-    );
-    if (!selected.size) return;
-    if (
-      selected.has("groups") &&
-      !window.confirm(
-        t(
-          "Permanently delete every other group?",
-          "永久删除当前分组以外的所有分组？",
+  function bindReset() {
+    $("reset-options").addEventListener("change", syncReset, { signal });
+    $("reset-select-all").onclick = () => {
+      const boxes = resetInputs().filter(
+          (b) => b.value !== "groups" && !b.disabled,
         ),
+        all = boxes.every((b) => b.checked);
+      for (const b of boxes) b.checked = !all;
+      syncReset();
+    };
+    $("reset-cancel").onclick = () => $("reset-dialog").close();
+    $("reset-confirm").onclick = () => {
+      const selected = new Set(
+        resetInputs()
+          .filter((b) => b.checked && !b.disabled)
+          .map((b) => b.value),
+      );
+      if (!selected.size) return;
+      if (
+        selected.has("groups") &&
+        !window.confirm(
+          t(
+            "Permanently delete every other group?",
+            "永久删除当前分组以外的所有分组？",
+          ),
+        )
       )
-    )
-      return;
-    finishMotion();
-    finishCardRemovals();
-    if (selected.has("home")) {
-      resetLocation();
-    }
-    actions.reset(selected);
-    if (selected.has("time")) {
-      resetSelection();
-    }
-    refreshGroup();
-    $("reset-dialog").close();
-  };
+        return;
+      finishMotion();
+      finishCardRemovals();
+      if (selected.has("home")) {
+        resetLocation();
+      }
+      actions.reset(selected);
+      if (selected.has("time")) {
+        resetSelection();
+      }
+      refreshGroup();
+      $("reset-dialog").close();
+    };
+  }
   return { syncSettings, localizeOptions };
 }

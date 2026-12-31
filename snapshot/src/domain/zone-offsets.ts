@@ -1,7 +1,13 @@
 import { DAY, offset, canonical } from "./engine";
+// The shipped zone table is immutable for the life of this release.
+const supportedIds = new Map<string, boolean>();
+function supports(zone: string) {
+  if (!supportedIds.has(zone)) supportedIds.set(zone, canonical(zone) !== null);
+  return supportedIds.get(zone);
+}
 // Cache the stable zones for this UTC day. Re-evaluate transition zones at the exact instant.
 export function zoneOffsets(names: string[]) {
-  const supported = names.filter((zone) => canonical(zone) !== null);
+  const supported = names.filter(supports);
   const offsets = new Map<string, number>();
   let day = NaN,
     minute = NaN,

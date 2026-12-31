@@ -6,7 +6,7 @@
 /* A real, readable home symbol in both card layouts. */
 .atlas-home:not(:empty) {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 5px;
 }
 .atlas-home:empty {
@@ -106,7 +106,7 @@ html:not([lang="zh-CN"]) .atlas-share-duration-options .zh {
 }
 .atlas-group-tabs {
   display: flex;
-  flex: 1 1 170px;
+  flex: 1 1 0;
   align-items: center;
   gap: 5px;
   min-width: 0;
@@ -119,11 +119,6 @@ html:not([lang="zh-CN"]) .atlas-share-duration-options .zh {
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.atlas-group-tab[aria-pressed="true"] {
-  background: #174bd1;
-  border-color: #174bd1;
-  color: #fff;
 }
 .atlas-city-section-title {
   font-size: 12px;

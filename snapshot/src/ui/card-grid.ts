@@ -1,3 +1,5 @@
+import { holidayName } from "./holiday-name";
+import { countdown, resolveDay } from "../domain/calendar";
 import type { Clock, Wall } from "../domain/types";
 import type { createArtwork } from "../data/artwork";
 import * as G from "../domain/planner";
@@ -13,39 +15,19 @@ type CardPorts = Pick<
   Pick<ReturnType<typeof createArtwork>, "sky" | "bundles"> &
   Pick<ReturnType<typeof mountSky>, "addSolarRows" | "openSky" | "diskIcon"> & {
     sorting: () => boolean;
-    openProfile: (id: string) => void;
-    openHome: () => void;
-    removeCityCard: (id: string, card: HTMLElement) => void;
+    playing: () => boolean;
+    openProfile: (id: string, holidays?: boolean) => void;
   };
 
 export function nonGeo(c: Clock) {
   return c.type === "zone" || c.type === "fixed";
 }
-const cardIcons = {
-  calendar:
-    "M8 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M7 2v4m9-4v4M3 9h12M22 16.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0M16.5 14v2.8l1.9 1.1",
-  pencil:
-    "M4 15.5 16 3.5a2.1 2.1 0 0 1 3 0L20.5 5a2.1 2.1 0 0 1 0 3l-12 12L3 21zM14 5.5l4.5 4.5",
-  remove: "M6 6l12 12M18 6 6 18",
-};
-function setCardIcon(
-  button: HTMLElement,
-  icon: keyof typeof cardIcons,
-  label: string,
-) {
-  const graphic = svg("svg", {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": 1.8,
-    "stroke-linejoin": "round",
-    "stroke-linecap": "round",
-    "aria-hidden": "true",
-  });
-  graphic.append(svg("path", { d: cardIcons[icon] }));
-  button.append(graphic);
-  button.title = label;
-  button.setAttribute("aria-label", label);
+function labelTime(button: HTMLElement, city: string) {
+  button.title = t(
+    "Set Date and Time for " + city,
+    "设置" + city + "的日期时间",
+  );
+  button.setAttribute("aria-description", button.title);
 }
 
 export function createCardGrid(
@@ -63,8 +45,7 @@ export function createCardGrid(
     diskIcon,
     sorting,
     openProfile,
-    openHome,
-    removeCityCard,
+    playing,
   }: CardPorts,
 ) {
   function localizeLandmark(landmark: HTMLElement, c: Clock) {
@@ -91,7 +72,7 @@ export function createCardGrid(
           t("City Details: ", "城市详情：") + city,
         );
       if (title.querySelector(".atlas-location-pin"))
-        title.title = t("Using device location", "使用设备定位");
+        title.title = t("Using Device Location", "使用设备定位");
       if (isHome) {
         const mark = q(".atlas-home span");
         if (mark)
@@ -103,24 +84,27 @@ export function createCardGrid(
           );
       }
       localizeLandmark(q(".atlas-landmark"), c);
-      for (const [button, label] of [
-        [
-          q(".edit"),
-          t("Set Date And Time For " + city, "设置" + city + "的日期时间"),
-        ],
-        [
-          q(".modify"),
-          isHome
-            ? t("Change Home City", "修改当前城市")
-            : t("Remove " + city, "移除" + city),
-        ],
-      ] as const) {
-        button.title = label;
-        button.setAttribute("aria-label", label);
-      }
+      labelTime(q(".atlas-time"), city);
+      syncOrder(a);
+      setText(a.querySelector(".atlas-swipe-delete"), t("Delete", "删除"));
     }
   }
 
+  function syncOrder(card: HTMLElement) {
+    const i = state.others.indexOf(card.dataset.cityId!);
+    for (const b of card.querySelectorAll<HTMLButtonElement>("[data-edge]")) {
+      const last = b.dataset.edge === "last";
+      b.disabled = sorting() || i === (last ? state.others.length - 1 : 0);
+      b.setAttribute(
+        "aria-label",
+        last ? t("Move to Bottom", "移到底部") : t("Move to Top", "移到顶部"),
+      );
+      setText(
+        b.querySelector("span"),
+        last ? t("Bottom", "移到底部") : t("Top", "移到顶部"),
+      );
+    }
+  }
   function syncControls(card: HTMLElement) {
     const on = sorting();
     const movable = on && card.dataset.cityId !== state.home;
@@ -133,6 +117,7 @@ export function createCardGrid(
           !button.matches(".atlas-phase-slot,.atlas-sky-details"));
       if (button.disabled !== disabled) button.disabled = disabled;
     }
+    syncOrder(card);
   }
 
   function createCard(c: Clock, isHome: boolean, pinned: boolean): CardRef {
@@ -162,7 +147,7 @@ export function createCardGrid(
         svg("circle", { cx: "12", cy: "10", r: "2.5" }),
       );
       q("h2").prepend(pin);
-      q("h2").title = t("Using device location", "使用设备定位");
+      q("h2").title = t("Using Device Location", "使用设备定位");
     }
     if (!lockedShare) {
       const title = q("h2"),
@@ -173,6 +158,7 @@ export function createCardGrid(
         "aria-label",
         t("City Details: ", "城市详情：") + name(c),
       );
+      button.setAttribute("aria-haspopup", "dialog");
       button.append(...title.childNodes);
       title.append(button);
       button.onclick = (e) => {
@@ -199,7 +185,7 @@ export function createCardGrid(
       label.textContent = nonGeo(c)
         ? t("HOME CLOCK", "当前时钟")
         : t("HOME CITY", "当前城市");
-      mark.append(house, label);
+      mark.append(house, label, q(".atlas-work-status"));
     }
     const homeOffset = isHome ? document.createElement("span") : null;
     if (homeOffset) {
@@ -213,33 +199,16 @@ export function createCardGrid(
       q(".atlas-clock-line").append(homeOffset);
     }
     localizeLandmark(q(".atlas-landmark"), c);
-    const edit = q(".edit"),
-      modify = q(".modify"),
-      city = name(c);
-    setCardIcon(
-      edit,
-      "calendar",
-      t("Set Date And Time For " + city, "设置" + city + "的日期时间"),
-    );
-    setCardIcon(
-      modify,
-      isHome ? "pencil" : "remove",
-      isHome
-        ? t("Change Home City", "修改当前城市")
-        : t("Remove " + city, "移除" + city),
-    );
-    if (lockedShare) q(".atlas-action-group").hidden = true;
-    edit.onclick = () => openDate(c);
-    modify.onclick = () => {
-      if (lockedShare) return;
-      if (isHome) openHome();
-      else removeCityCard(id, a);
+    const time = q(".atlas-time");
+    labelTime(time, name(c));
+    time.onclick = () => {
+      if (!lockedShare && !sorting()) openDate(c);
     };
     const solar = document.createElement("div");
     solar.className = "atlas-solar";
     solar.classList.toggle("atlas-solar-home", isHome);
     addSolarRows(solar, c);
-    q(".atlas-card-actions").before(solar);
+    q(".atlas-solar-anchor").append(solar);
     const phase = isHome ? document.createElement("button") : null;
     if (phase) {
       phase.type = "button";
@@ -249,9 +218,35 @@ export function createCardGrid(
         name(c) + t(" · Sun & Moon", " · 日月详情"),
       );
       phase.className = "atlas-phase-slot";
-      phase.append(diskIcon(), document.createTextNode(""));
+      phase.append(diskIcon(), document.createElement("span"));
       solar.append(phase);
     }
+    if (!isHome && !lockedShare) {
+      a.classList.add("atlas-swipeable");
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "atlas-swipe-delete";
+      action.textContent = t("Delete", "删除");
+      action.tabIndex = -1;
+      action.inert = true;
+      const strip = document.createElement("div");
+      strip.className = "atlas-order";
+      strip.inert = true;
+      strip.innerHTML =
+        '<button type="button" data-edge="first"><b aria-hidden="true">⤒</b><span></span></button><button type="button" data-edge="last"><b aria-hidden="true">⤓</b><span></span></button>';
+      a.append(action, strip);
+    }
+    const next = document.createElement("button");
+    next.className = "atlas-countdown";
+    next.hidden = true;
+    next.type = "button";
+    next.innerHTML =
+      '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M7 2v4m9-4v4M3 10h12"/><circle cx="16.5" cy="16.5" r="5.5"/><path d="M16.5 13.5v3l2 1"/></svg><span></span>';
+    next.onclick = (e) => {
+      e.stopPropagation();
+      if (!sorting() && !lockedShare) openProfile(id, true);
+    };
+    q(".atlas-offset").after(next);
     syncControls(a);
     return {
       c,
@@ -279,19 +274,114 @@ export function createCardGrid(
     );
   }
 
-  function syncWork({ work, c }: CardRef, p: Wall) {
+  const previous = new WeakMap<
+    CardRef,
+    {
+      date: string;
+      profile: unknown;
+      calendar: unknown;
+      data: unknown;
+      zh: boolean;
+    }
+  >();
+  function syncWork(ref: CardRef, p: Wall) {
+    const { work, c, a } = ref;
+    const next = a.querySelector<HTMLButtonElement>(".atlas-countdown")!;
     if (work.hidden !== !state.showWork) work.hidden = !state.showWork;
-    if (state.showWork) {
-      const status = G.status(p, G.profile(state, c.id));
-      if (work.dataset.status !== status) work.dataset.status = status;
-      setText(
-        work,
-        {
-          work: t("Working", "工作中"),
-          contact: t("Available", "可联系"),
-          rest: t("Rest", "休息"),
-          off: t("Day Off", "休息日"),
-        }[status],
+    if (!state.showWork) {
+      next.hidden = true;
+      previous.delete(ref);
+      return;
+    }
+    const date = G.dateKey(p),
+      pr = G.profile(state, c.id),
+      day = resolveDay(date, pr);
+    let estimated = day.estimated;
+    const status = G.status(p, pr, (key) => {
+      if (key === date) return day;
+      const prior = resolveDay(key, pr);
+      estimated ||= prior.estimated;
+      return prior;
+    });
+    if (work.dataset.status !== status) work.dataset.status = status;
+    const official = day.forced && !day.manual ? day.label : undefined;
+    const label =
+      day.forced === "off"
+        ? day.custom?.map((x) => x.name).join(" / ") ||
+          (official && holidayName(official, zh(), true))
+        : "";
+    const base =
+      label ||
+      {
+        work: t("Working", "工作中"),
+        contact: t("Available", "可联系"),
+        rest: t("Rest", "休息"),
+        off: t("Day Off", "休息日"),
+      }[status];
+    const uncertain = c.type === "city" && estimated;
+    const loading = uncertain && pr.pending;
+    setText(work, base + (loading ? " …" : ""));
+    work.toggleAttribute(
+      "data-incomplete",
+      uncertain && !loading && !day.known,
+    );
+    let title = official
+      ? (day.forced === "work" ? base + " · " : "") +
+        holidayName(official, zh())
+      : base;
+    if (loading) title += t(" · Loading holidays…", " · 正在加载节假日…");
+    else if (uncertain)
+      title +=
+        day.basis === "fallback"
+          ? t(
+              " · Estimated from your weekly schedule. Holiday coverage is incomplete.",
+              " · 假日数据不完整，按每周排班估算。",
+            )
+          : t(
+              " · Estimated. See Holidays for date details.",
+              " · 预计状态，日期依据见节假日。",
+            );
+    if (work.title !== title) {
+      work.title = title;
+      work.setAttribute("role", "note");
+      work.setAttribute("aria-label", title);
+    }
+    if (state.minimalCards || playing() || lockedShare || c.type !== "city")
+      return;
+    const prior = previous.get(ref);
+    if (
+      prior?.date === date &&
+      prior.profile === state.profiles[c.id] &&
+      prior.calendar === pr.calendar &&
+      prior.data === pr.data &&
+      prior.zh === zh()
+    )
+      return;
+    previous.set(ref, {
+      date,
+      profile: state.profiles[c.id],
+      calendar: pr.calendar,
+      data: pr.data,
+      zh: zh(),
+    });
+    const result = countdown(date, pr);
+    next.hidden = !result;
+    if (result) {
+      const { days, work } = result;
+      const text = t(
+        (work ? "Work" : "Off") +
+          (days === 1 ? " tomorrow" : " in " + days + "d"),
+        (days === 1 ? "明天" : days + "天后") + (work ? "上班" : "休息"),
+      );
+      const display = (result.estimated ? "≈ " : "") + text;
+      setText(next.lastElementChild, display);
+      next.setAttribute(
+        "aria-label",
+        name(c) +
+          " · " +
+          (result.estimated ? t("Estimated · ", "预计 · ") : "") +
+          text +
+          t(" · Holidays", " · 节假日"),
       );
     }
   }
@@ -313,6 +403,7 @@ export function createCardGrid(
       } else {
         ref = createCard(clock(id), home, pinned);
       }
+      syncOrder(ref.a);
       syncProfile(ref);
       return ref;
     });

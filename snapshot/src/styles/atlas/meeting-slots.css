@@ -31,7 +31,6 @@
 .atlas-meeting-slot .atlas-btn {
   font-size: 12px;
 }
-#meeting-results:empty,
-#shared-notice[hidden] {
+#meeting-results:empty {
   display: none !important;
 }

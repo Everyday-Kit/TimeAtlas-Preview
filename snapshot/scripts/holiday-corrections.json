@@ -1,0 +1,25 @@
+{
+  "EG": {
+    "2026": {
+      "source": "https://sis.gov.eg/en/media-center/news/pm-shifts-labor-day-holiday-to-may-7/",
+      "remove": {"0501": "Labor Day"},
+      "add": {"0507": "Labor Day (observed)"}
+    }
+  },
+  "MM": {
+    "2026": {
+      "source": "https://evisa.moip.gov.mm/notice/public-holiday",
+      "remove": {
+        "0103": "Adjusted Workday", "0420": "Myanmar New Year",
+        "0421": "Myanmar New Year", "0528": "Eid al-Adha (estimated)",
+        "1110": "Diwali"
+      },
+      "add": {
+        "0102": "New Year's Day", "0110": "Adjusted Workday",
+        "0213": "Union Day", "0216": "Chinese New Year", "0221": "Adjusted Workday",
+        "0411": "Myanmar New Year", "0412": "Myanmar New Year",
+        "0528": "Eid al-Adha", "1108": "Diwali", "1123": "Tazaungdaing Holidays"
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { stepInstant } from "../domain/elapsed";
 import { clampTime } from "../services/time-controller";
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
@@ -299,12 +300,7 @@ export function mountRuler(
     motionFrame = requestAnimationFrame(frame);
   }
   function stepBy(n: number) {
-    const ms = instant(),
-      step = state.step * M,
-      off = E.effective(ms, home(), state.dst) * M,
-      wall = (ms + off) / step;
-    const target = n > 0 ? Math.floor(wall) + 1 : Math.ceil(wall) - 1;
-    selectTime(E.snap(target * step - off, home(), state.dst, state.step));
+    selectTime(stepInstant(instant(), n * state.step));
   }
   function recordSample(d: RulerDrag, x: number, ts: number) {
     d.samples.push({ x, ts });
@@ -501,6 +497,7 @@ export function mountRuler(
     // SVG icon visibility follows aria-pressed in CSS.
   }
   function onPause() {
+    update();
     syncPlaybackButton();
     const label = $("live-label");
     label.textContent = t("Fixed", "固定");

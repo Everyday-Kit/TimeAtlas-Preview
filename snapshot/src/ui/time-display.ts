@@ -1,3 +1,4 @@
+import { elapsedText } from "../domain/elapsed";
 import type { Ports } from "./ports";
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
@@ -129,42 +130,17 @@ export function createTimeDisplay({
     const homeOffset = getCards().find((ref) => ref.homeOffset)?.homeOffset;
     if (homeOffset) homeOffset.hidden = hide;
     if (hide) return;
-    const delta = Q.elapsedOffset(ms, Date.now()),
-      parts = [],
-      compactParts = [];
-    // Relative elapsed time uses fixed 365-day years, not calendar anniversaries.
-    const years = Math.floor(delta.days / 365),
-      days = delta.days % 365;
-    if (years) {
-      parts.push(years + t("y", "年"));
-      compactParts.push(years + t("y", "年"));
-    }
-    if (days) {
-      parts.push(days + t("d", "天"));
-      compactParts.push(days + t("d", "天"));
-    }
-    if (delta.hours) {
-      parts.push(delta.hours + t("h", "时"));
-      compactParts.push(delta.hours + t("h", "时"));
-    }
-    if (delta.remainder || !parts.length) {
-      parts.push(delta.remainder + t("m", "分"));
-      compactParts.push(delta.remainder + t("m", "分"));
-    }
-    const short =
-      delta.minutes === 0
-        ? t("0m", "0分")
-        : (delta.minutes < 0 ? "−" : "+") + parts.join(t(" ", ""));
+    const delta = Q.elapsedOffset(ms, Date.now());
+    const short = elapsedText(delta.minutes, zh()).replace(
+      / (?= *\d)/g,
+      (space, i, str) => (!zh() && /[ydh]/.test(str[i - 1]) ? space : "\u2007"),
+    );
     const value =
       delta.minutes === 0
-        ? t("Current minute", "当前分钟")
+        ? t("Current Minute", "当前分钟")
         : short + t(" from now", "(距今)");
     if (homeOffset) {
-      const amount =
-        delta.minutes === 0
-          ? t("0m", "0分")
-          : (delta.minutes < 0 ? "−" : "+") + compactParts.join(t(" ", ""));
-      setText(homeOffset.querySelector(".atlas-home-offset-amount"), amount);
+      setText(homeOffset.querySelector(".atlas-home-offset-amount"), short);
       setText(
         homeOffset.querySelector(".atlas-home-offset-caption"),
         t("From Now", "距离现在"),
@@ -211,7 +187,7 @@ export function createTimeDisplay({
         setText(ampm, state.format === 12 ? meridiem(p) : "");
         setText(
           date,
-          state.compact
+          state.compact || state.minimalCards
             ? P.compactDateText(p, E.local(now, c, state.dst).year, zh())
             : dateText(p),
         );

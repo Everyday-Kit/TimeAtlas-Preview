@@ -6,6 +6,11 @@ import { mountPwa } from "./services/pwa";
 import { mountInstallGuide } from "./ui/install-guide";
 const lifetime = new AbortController();
 const { signal } = lifetime;
+// WebKit may allow pinch zoom despite the viewport declaration.
+document.addEventListener("gesturestart", (event) => event.preventDefault(), {
+  passive: false,
+  signal,
+});
 initTheme(signal);
 mountInstallGuide(signal);
 const app = mount(signal);

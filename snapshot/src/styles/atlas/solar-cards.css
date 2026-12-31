@@ -56,30 +56,111 @@
   color: var(--muted);
   font-size: 14px;
 }
+#sky-sun,
+#sky-moon {
+  margin-block: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#sky-moon {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+#sky-sun h3,
+#sky-moon h3 {
+  font-size: 17px;
+  margin: 0;
+}
 #sky-events,
 #sky-moon-events {
   display: grid;
-  grid-template-columns: 1fr auto;
-  margin: 0 0 8px;
-  font-size: 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 10px 0;
+  gap: 10px;
+  text-align: center;
 }
-#sky-events:empty,
 #sky-moon-events:empty,
-#sky-summary:empty,
+#sky-polar:empty,
 #sky-result:empty {
   display: none;
 }
-#sky-events > *,
-#sky-moon-events > * {
-  padding: 5px 0;
-  border-bottom: 1px solid var(--line);
+#sky-events > div,
+#sky-moon-events > div {
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+}
+#sky-events dt,
+#sky-moon-events dt {
+  color: var(--muted);
+  font-size: 13px;
 }
 #sky-events dd,
 #sky-moon-events dd {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  margin: 4px 0 0;
   font-weight: 600;
-  margin: 0;
+  font-size: 15px;
+}
+#sky-events > div:nth-child(-n + 2),
+#sky-moon-events > div {
+  padding-block: 12px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+#sky-events > div:nth-child(-n + 2) dd,
+#sky-moon-events dd {
+  font-size: clamp(17px, 5vw, 21px);
+}
+#sky-day-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #365d85;
+}
+#sky-day-bar span {
+  position: absolute;
+  height: 100%;
+  background: #efb458;
+}
+#sky-sun table {
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#sky-sun :is(th, td) {
+  padding: 8px 0 8px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#sky-sun th:first-child {
+  text-align: left;
+  padding-left: 0;
+  font-weight: 600;
+}
+#sky-sun thead th:not(:first-child) {
+  color: var(--muted);
+  font-weight: 500;
+}
+#sky-photo td span {
+  display: inline-block;
+  white-space: nowrap;
+}
+#sky-sun tbody th {
+  font-weight: 500;
+}
+#sky-sun #sky-photo th:first-child {
+  width: 28%;
+}
+@media (max-width: 400px) {
+  #sky-dialog .atlas-dialog-body {
+    padding-inline: 14px;
+  }
+  #sky-sun table {
+    font-size: 12px;
+  }
 }
 #sky-location {
   margin-top: 16px;
@@ -91,21 +172,25 @@
   padding-top: 12px;
 }
 
-/* Keep the expanded astronomy area stable while data loads. On the home
-   clock the optional phase follows sunset; compact cards use a single row. */
+/* Keep astronomy directly under the clock/home/work label, independent of
+   the height of the right-hand city details. */
+.atlas-solar-anchor {
+  min-width: 0;
+}
+.atlas-home:empty {
+  display: none;
+}
 .atlas-solar {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 3px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  align-items: start;
+  justify-items: start;
+  align-content: start;
+  gap: 3px 12px;
   position: relative;
   z-index: 1;
-  align-self: flex-start;
   max-width: 100%;
-  height: 85px;
-  min-height: 44px;
-  padding-top: 9px;
+  padding-top: 2px;
   box-sizing: border-box;
   font-size: 12px;
   font-weight: 600;
@@ -118,9 +203,8 @@
   display: none;
   align-items: center;
   gap: 5px;
-  border-radius: 4px;
-  background: rgba(var(--atlas-card-rgb), 0.92);
-  box-shadow: 0 0 4px 2px rgba(var(--atlas-card-rgb), 0.9);
+  background: transparent;
+  box-shadow: none;
   appearance: none;
   border: 0;
   padding: 0;
@@ -128,6 +212,11 @@
   color: inherit;
   cursor: pointer;
   text-align: left;
+}
+.atlas-solar > .atlas-phase-slot {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  line-height: 1.25;
 }
 .atlas-show-solar .atlas-solar[data-ready] > .atlas-sky-details,
 .atlas-show-phase .atlas-solar-home[data-phase-ready] > .atlas-phase-slot {
@@ -138,7 +227,8 @@
   outline-offset: 2px;
 }
 .atlas-solar > button:hover {
-  box-shadow: 0 0 0 1px currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
 }
 .atlas-solar svg {
   display: block;
@@ -146,24 +236,49 @@
   height: 16px;
   flex: none;
 }
-@media (max-width: 360px) {
-  .atlas-solar {
-    height: 76px;
-  }
-}
-.atlas-compact:not(.atlas-show-solar) .atlas-solar:not(.atlas-solar-home),
-.atlas-compact:not(.atlas-show-solar):not(.atlas-show-phase) .atlas-solar {
+/* Hide the astronomy block entirely if neither enabled item is ready. */
+.atlas-solar:not([data-ready]):not([data-phase-ready]),
+.atlas-cards:not(.atlas-show-solar) .atlas-solar:not(.atlas-solar-home),
+.atlas-cards:not(.atlas-show-solar):not(.atlas-show-phase) .atlas-solar,
+.atlas-cards:not(.atlas-show-solar) .atlas-solar:not([data-phase-ready]),
+.atlas-cards:not(.atlas-show-phase) .atlas-solar:not([data-ready]) {
   display: none;
 }
+.atlas-solar .atlas-phase-slot svg {
+  width: 14px;
+  height: 14px;
+}
+/* Compact mode uses the card's available width without enlarging the left
+   clock column and pushing the city name out of its usual position. */
+.atlas-compact .atlas-solar-anchor {
+  width: 0;
+}
 .atlas-compact .atlas-solar {
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  height: auto;
-  min-height: 19px;
-  padding-top: 1px;
-  gap: 3px 12px;
+  width: 100cqi;
+  max-width: none;
+  gap: 8px;
   font-size: 11px;
+}
+.atlas-compact .atlas-solar > .atlas-sky-details {
+  flex: none;
+}
+.atlas-compact .atlas-solar > .atlas-phase-slot {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.atlas-compact .atlas-phase-slot > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-width: 280px) {
+  .atlas-compact .atlas-solar {
+    gap: 5px;
+  }
 }
 .atlas-compact .atlas-solar > button {
   gap: 3px;
@@ -171,4 +286,77 @@
 .atlas-compact .atlas-solar svg {
   width: 14px;
   height: 14px;
+}
+.atlas-compact .atlas-solar .atlas-phase-slot svg {
+  width: 12px;
+  height: 12px;
+}
+/* A sharp one-pixel outline follows each glyph, not the whole landmark row.
+   It also follows the continuously sampled sky background. */
+.atlas-card :is(.atlas-solar button, .atlas-landmark, .atlas-countdown) {
+  background: transparent;
+  text-shadow:
+    -1px -1px 0 rgb(var(--atlas-card-rgb)),
+    0 -1px 0 rgb(var(--atlas-card-rgb)),
+    1px -1px 0 rgb(var(--atlas-card-rgb)),
+    -1px 0 0 rgb(var(--atlas-card-rgb)),
+    1px 0 0 rgb(var(--atlas-card-rgb)),
+    -1px 1px 0 rgb(var(--atlas-card-rgb)),
+    0 1px 0 rgb(var(--atlas-card-rgb)),
+    1px 1px 0 rgb(var(--atlas-card-rgb));
+}
+.atlas-card :is(.atlas-solar button, .atlas-countdown) svg {
+  filter:
+    drop-shadow(1px 0 0 rgb(var(--atlas-card-rgb)))
+    drop-shadow(-1px 0 0 rgb(var(--atlas-card-rgb)))
+    drop-shadow(0 1px 0 rgb(var(--atlas-card-rgb)))
+    drop-shadow(0 -1px 0 rgb(var(--atlas-card-rgb)));
+}
+.atlas-cards {
+  position: relative;
+}
+.atlas-card[data-colored] {
+  --period-motion: 0s;
+}
+.atlas-card[data-colored]
+  .atlas-card-top
+  :is(
+    .atlas-offset,
+    .atlas-home-time-offset,
+    .atlas-home-offset-amount,
+    .atlas-home-offset-caption,
+    .atlas-city-note,
+    .atlas-city-contacts,
+    .atlas-time small,
+    .atlas-date,
+    .atlas-home,
+    .atlas-date-text
+  ) {
+  opacity: 1;
+}
+.atlas-card[data-colored]
+  .atlas-card-top > div {
+  text-shadow:
+    0 0 2px rgb(var(--atlas-card-rgb)),
+    0 0 3px rgb(var(--atlas-card-rgb)),
+    0 0 4px rgb(var(--atlas-card-rgb));
+}
+/* The sampled sky already changes continuously as time moves. Do not
+   crossfade opposite foreground polarities on a jump: intermediate ink
+   and background colors could otherwise become unreadable. */
+
+#sky-moon-events > .moon-phase-event {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  text-align: start;
+}
+#sky-moon-events > .moon-phase-event dd {
+  margin: 0 0 0 auto;
+  font-size: 13px;
+  text-align: end;
 }

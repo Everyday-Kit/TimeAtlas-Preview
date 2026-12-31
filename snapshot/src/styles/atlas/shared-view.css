@@ -2,10 +2,9 @@
    and forwarding controls. Group-only links remain interactive. */
 .atlas-locked-share
   .atlas-actions
-  :is(#settings, #sort, #add, #groups-toggle, #profiles-open, #meeting-open),
+  :is(#settings, #sort, #add, #groups-toggle, #meeting-open,#duration-open),
 .atlas-locked-share #group-bar,
-.atlas-locked-share .atlas-dock,
-.atlas-locked-share .atlas-action-group {
+.atlas-locked-share .atlas-dock {
   display: none !important;
 }
 .atlas-locked-share .atlas-actions {
@@ -50,3 +49,5 @@
   font-size: 15px;
   margin: 16px 0 6px;
 }
+
+#shared-notice[hidden]{display:none!important}

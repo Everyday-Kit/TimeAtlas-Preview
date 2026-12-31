@@ -1,0 +1,104 @@
+.atlas-countdown[hidden],
+.atlas-minimal .atlas-countdown {
+  display: none !important;
+}
+/* Reserve the longest ordinary offset label, rather than measuring it.
+   Regional clocks can also show a four-letter zone abbreviation. */
+.atlas-card {
+  --atlas-offset-reserve: 88px;
+  --atlas-offset-prefix-reserve: 0px;
+  --atlas-status-offset-gap: 8px;
+}
+html[lang="zh-CN"] .atlas-card {
+  --atlas-offset-reserve: 104px;
+}
+.atlas-card[data-clock-type="zone"] {
+  --atlas-offset-prefix-reserve: 48px;
+}
+.atlas-card-top {
+  --atlas-status-max-width: max(
+    0px,
+    calc(100cqi - var(--atlas-offset-reserve) - var(--atlas-offset-prefix-reserve) - var(--atlas-status-offset-gap))
+  );
+}
+/* More specific than the generic max-content rule in base.css. */
+.atlas-card .atlas-card-top .atlas-home {
+  max-width: var(--atlas-status-max-width);
+}
+.atlas-card .atlas-work-status:not([hidden]) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Intrinsic width can cross the fixed grid track up to the offset. */
+  width: max-content;
+  max-width: var(--atlas-status-max-width);
+  min-width: 0;
+}
+.atlas-card .atlas-work-status::before {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+  box-sizing: border-box;
+}
+/* Keep the home label intact; the status shrinks to the reserved boundary. */
+.atlas-home > span {
+  flex: none;
+}
+.atlas-home .atlas-work-status:not([hidden]) {
+  flex: 0 1 auto;
+}
+.atlas-countdown {
+  display: flex;
+  flex: none;
+  margin: 2px 0 0 auto;
+  width: max-content;
+  max-width: 100cqi;
+  align-items: center;
+  justify-content: end;
+  gap: 3px;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  white-space: normal;
+  text-align: right;
+  color: inherit;
+  opacity: 1;
+  background: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-countdown svg {
+  flex: none;
+}
+.atlas-playing .atlas-countdown {
+  visibility: hidden;
+}
+.atlas-minimal
+  .atlas-card
+  :is(.atlas-sky, .atlas-solar-anchor, .atlas-landmark) {
+  display: none;
+}
+/* Minimal is a presentation override, independent of the saved compact preference. */
+#compact[hidden],
+.atlas-minimal .atlas-card-actions {
+  display: none !important;
+}
+.atlas-minimal {
+  align-items: start;
+}
+.atlas-minimal .atlas-card {
+  min-height: 0;
+  padding-block: 8px;
+  justify-content: flex-start;
+}
+/* Keep the same status footprint when a weekly fallback replaces loading. */
+.atlas-card .atlas-work-status[data-incomplete]::before {
+  background: transparent;
+  border: 2px solid var(--status-color, currentColor);
+}

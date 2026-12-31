@@ -1,4 +1,5 @@
 import * as E from "../domain/engine";
+
 import * as G from "./planner";
 import {
   integer,
@@ -20,6 +21,7 @@ export type Run = Bounds & { code: string };
 /* UTC minute-resolution meeting search, private shared views and RFC 5545 export. */
 
 const M = E.MIN;
+export const MEETING_DURATIONS: readonly number[] = [15, 30, 45, 60, 90, 120];
 function boundary(date: string, c: Zone, dst: boolean) {
   const p = E.parseInput(date + "T00:00");
   if (!p) throw Error("date");
@@ -46,19 +48,32 @@ function timeline(
   c: Zone,
   pr: ReadView<Profile>,
   dst: boolean,
+  allowDaysOff = false,
 ) {
+  const lookup = G.queryDays(pr);
+  let estimated = false;
+  // Inspect only dates actually used, including previous-day overnight shifts.
+  const day = (key: string) => {
+    const value = lookup(key);
+    estimated ||= value.estimated;
+    return value;
+  };
   const n = Math.round((bounds.end - bounds.start) / M),
     cost = new Int32Array(n + 1),
     outside = new Int32Array(n + 1),
     hard = new Int32Array(n + 1),
+    excluded = new Int32Array(n + 1),
     codes = new Uint8Array(n),
     before = new Int32Array(n + 1),
     after = new Int32Array(n + 1);
   for (let i = 0; i < n; i++) {
     const p = E.local(bounds.start + i * M, c, dst),
-      s = G.status(p, pr),
+      s = G.status(p, pr, day),
       code = s === "work" ? 0 : s === "contact" ? 1 : s === "rest" ? 2 : 3;
     codes[i] = code;
+    excluded[i + 1] =
+      excluded[i]! +
+      Number(code === 3 && (!allowDaysOff || !!day(G.dateKey(p)).manual));
     cost[i + 1] = cost[i]! + (code === 0 ? 0 : code === 1 ? 1 : 4);
     outside[i + 1] = outside[i]! + (code > 0 ? 1 : 0);
     hard[i + 1] = hard[i]! + (code >= 2 ? 1 : 0);
@@ -70,7 +85,7 @@ function timeline(
     after[i + 1] =
       after[i]! + (code > 0 && code !== 3 && untilStart > sinceEnd ? 1 : 0);
   }
-  return { cost, outside, hard, codes, before, after };
+  return { cost, outside, hard, excluded, codes, before, after, estimated };
 }
 function rank(bounds: Bounds, tracks: Track[], duration: number, limit = 5) {
   if (
@@ -225,7 +240,7 @@ function alignStart(
   min = -Infinity,
   max = Infinity,
 ) {
-  if (![15, 30, 60, 120].includes(duration) || !Number.isFinite(target))
+  if (!MEETING_DURATIONS.includes(duration) || !Number.isFinite(target))
     throw Error("alignment");
   const lo = Math.max(earliest(now), Math.ceil(min / M) * M),
     hi = Math.floor(max / M) * M;
@@ -271,7 +286,7 @@ function quickStart(
 ) {
   if (
     !Number.isFinite(start) ||
-    ![-120, -60, -30, -15, 15, 30, 60, 120].includes(delta)
+    ![-120, -90, -60, -45, -30, -15, 15, 30, 45, 60, 90, 120].includes(delta)
   )
     return null;
   const target = start + delta * M;
@@ -303,6 +318,12 @@ function recommend(
   if (!bounds) return { preferred: null, earlier: [], later: [] };
   function slot(start: number) {
     if (!isFuture(start, now) || (accept && !accept(start))) return null;
+    const i = (start - bounds!.start) / M;
+    if (
+      start !== target &&
+      tracks.some((t) => t.excluded[i + duration] !== t.excluded[i])
+    )
+      return null;
     const scored = scoreSlot(bounds!, tracks, start, duration);
     return scored ? { ...scored, delta: (start - target) / M } : null;
   }
@@ -490,10 +511,11 @@ function scheduleRuns(
   profile: ReadView<Profile>,
   dst: boolean,
 ) {
+  const day = G.queryDays(profile);
   const runs = [];
   let last: (Bounds & { code: ReturnType<typeof G.status> }) | null = null;
   for (let at = start; at < end; at += M) {
-    const code = G.status(E.local(at, city, dst), profile);
+    const code = G.status(E.local(at, city, dst), profile, day);
     if (last && last.code === code) last.end = Math.min(at + M, end);
     else {
       last = { start: at, end: Math.min(at + M, end), code };

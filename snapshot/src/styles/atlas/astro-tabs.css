@@ -1,0 +1,29 @@
+.astro-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  gap: 2px;
+  background: var(--soft);
+  padding: 3px;
+  border-radius: 12px;
+}
+.astro-tabs button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  flex: 1;
+  padding: 4px 3px;
+  min-height: var(--button-height-normal);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.astro-tabs button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--paper);
+  color: var(--brand);
+  box-shadow: 0 1px 4px #1232;
+}

@@ -1,6 +1,7 @@
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
 import * as G from "../domain/planner";
+import { validateCalendars } from "../domain/calendar";
 import type { Groups } from "../domain/types";
 export function mountBackup(
   signal: AbortSignal,
@@ -30,7 +31,8 @@ export function mountBackup(
     try {
       const data = {
         app: "TimeAtlas",
-        schemaVersion: 2,
+        schemaVersion: 3,
+        calendars: state.calendars ?? {},
         groups: state.groups,
         activeGroup: state.activeGroup,
       };
@@ -73,10 +75,20 @@ export function mountBackup(
       if (file.size > 8 * 1024 * 1024) throw new Error("size");
       const raw = JSON.parse(await file.text()),
         has = (id: string) => byId.has(id);
-      if (raw?.app !== "TimeAtlas" || raw.schemaVersion !== 2)
+      if (raw?.app !== "TimeAtlas" || ![2, 3].includes(raw.schemaVersion))
         throw Error("schema");
       const validated = G.validateGroups(raw, has);
-      pendingBackup = validated;
+      pendingBackup =
+        raw.schemaVersion === 2
+          ? validated
+          : {
+              ...validated,
+              calendarVersion: 1,
+              calendars: validateCalendars(
+                raw.calendars,
+                (id) => byId.get(id)?.type === "city",
+              ),
+            };
       $("backup-summary").textContent =
         t("Groups: ", "分组：") +
         validated.groups.length +

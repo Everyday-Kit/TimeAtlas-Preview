@@ -14,8 +14,6 @@
 .atlas-card.atlas-dragging {
   pointer-events: none;
   cursor: grabbing;
-  box-shadow: 0 12px 35px #0004;
-  opacity: 0.94;
   will-change: transform;
 }
 .atlas-actions button:disabled {

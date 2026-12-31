@@ -50,7 +50,7 @@ function guide(): Guide {
     hint: ["If the address bar has no install icon, look for the install option in the browser menu.","如果地址栏没有安装图标，请在浏览器菜单中查找安装选项。"],
   };
   return {
-    platform: t("Web browser","网页浏览器"),
+    platform: t("Web Browser","网页浏览器"),
     steps: [["menu","Open browser menu","打开浏览器菜单"],["download","Find an install option","查找安装选项"],["check","Confirm","确认"]],
     hint: ["If installation is unavailable, try Safari, Chrome or Edge.","如果当前浏览器不支持安装，请尝试 Safari、Chrome 或 Edge。"],
   };

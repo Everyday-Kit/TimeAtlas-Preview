@@ -150,6 +150,24 @@ export function mountMeeting(
     for (const button of $("meeting-quick").querySelectorAll<HTMLButtonElement>(
       "[data-minutes]",
     )) {
+      const base = Number(button.dataset.baseMinutes ?? button.dataset.minutes);
+      button.dataset.baseMinutes = String(base);
+      const duration = meetingDuration();
+      const expanded = duration === 45 || duration === 90;
+      const absolute = Math.abs(base);
+      const delta =
+        Math.sign(base) *
+        (expanded && absolute === 30
+          ? 45
+          : expanded && absolute === 60
+            ? 90
+            : absolute);
+      if (Number(button.dataset.minutes) !== delta) {
+        button.dataset.minutes = String(delta);
+        const n = Math.abs(delta);
+        button.textContent =
+          (delta < 0 ? "−" : "+") + (n % 60 === 0 ? n / 60 + "h" : n + "m");
+      }
       button.disabled =
         !valid ||
         Q.quickStart(
@@ -417,11 +435,12 @@ export function mountMeeting(
       duration = meetingDuration(),
       ids = meetingIds(),
       result = $("meeting-preview");
+    document.getElementById("meeting-clock-note")?.remove();
     result.replaceChildren();
     $("meeting-preview-status").textContent = "";
     if (
       !meetingChoices.includes(target) ||
-      ![15, 30, 60, 120].includes(duration) ||
+      !Q.MEETING_DURATIONS.includes(duration) ||
       !meetingSliderBounds
     ) {
       $("meeting-preview-status").textContent = t(
@@ -430,6 +449,42 @@ export function mountMeeting(
       );
       return;
     }
+    const warning = document.createElement("p");
+    warning.className = "hint";
+    warning.hidden = true;
+
+    warning.id = "meeting-clock-note";
+    result.before(warning);
+    void import("../domain/civil")
+      .then((civil) => {
+        if (!warning.isConnected || signal.aborted) return;
+        const lines = ids.flatMap((id) => {
+          const c = clock(id);
+          return civil
+            .changes(c, Math.min(Date.now(), target), target + duration * M)
+            .map(
+              (e) =>
+                name(c) +
+                " · " +
+                new Date(e.at).toISOString().slice(0, 16).replace("T", " ") +
+                " UTC · " +
+                E.offsetLabel(e.before.offset) +
+                " → " +
+                E.offsetLabel(e.after.offset),
+            );
+        });
+        if (lines.length) {
+          warning.hidden = false;
+          warning.textContent =
+            t(
+              "Actual clock changes before or during this meeting",
+              "会议前或期间的实际调钟",
+            ) +
+            " · " +
+            lines.join(" / ");
+        }
+      })
+      .catch(() => {});
     try {
       const b = meetingSliderBounds;
       if (meetingTrackCache.size > Math.max(64, ids.length * 3))
@@ -445,6 +500,7 @@ export function mountMeeting(
         }
         return track;
       });
+      explainEstimates(tracks, ids);
       const s = Q.scoreSlot(b, tracks, target, duration);
       if (s)
         renderMeetingSlot(
@@ -464,7 +520,33 @@ export function mountMeeting(
       );
     }
   }
-  $("meeting-open").onclick = () => {
+  const allow = document.createElement("input"),
+    option = document.createElement("label"),
+    calendarNote = document.createElement("small");
+  function explainEstimates(
+    tracks: ReturnType<typeof Q.timeline>[],
+    ids: string[],
+  ) {
+    calendarNote.textContent = tracks.some(
+      (track, i) => track.estimated && clock(ids[i]!).type === "city",
+    )
+      ? t(
+          "Some dates use holiday estimates or weekly schedules. Check availability before booking.",
+          "部分日期按假日推算或常规排班计算，请在预约前确认。",
+        )
+      : "";
+  }
+  allow.type = "checkbox";
+  allow.id = "meeting-allow-off";
+  allow.onchange = invalidateMeeting;
+  option.className = "holiday-check";
+  $("meeting-run").before(calendarNote, option);
+  function open() {
+    option.replaceChildren(
+      allow,
+      t("Allow Days Off Except Personal Leave", "允许休息日（个人休假除外）"),
+    );
+    allow.checked = false;
     if (lockedShare) return;
     finishMotion();
     meetingGeneration++;
@@ -515,7 +597,7 @@ export function mountMeeting(
     syncMeetingSlider(target);
     openDialog("meeting-dialog");
     renderPreferredPreview();
-  };
+  }
   $("meeting-close").onclick = () => $("meeting-dialog").close();
   $("meeting-dialog").addEventListener(
     "close",
@@ -742,7 +824,7 @@ export function mountMeeting(
     result.replaceChildren();
     const target = meetingTarget();
     if (
-      ![15, 30, 60, 120].includes(duration) ||
+      !Q.MEETING_DURATIONS.includes(duration) ||
       !meetingChoices.includes(target) ||
       !Q.isFuture(target, Date.now()) ||
       $("meeting-date").value > "2100-12-30T23:59"
@@ -777,11 +859,13 @@ export function mountMeeting(
             clock(ids[i]!),
             G.profile(state, ids[i]!),
             state.dst,
+            allow.checked,
           ),
         );
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
       if (job !== meetingGeneration) return;
+      explainEstimates(tracks, ids);
       const ranked = Q.recommend(
           bounds,
           tracks,
@@ -839,6 +923,18 @@ export function mountMeeting(
   };
 
   return {
+    open,
+    refreshCalendar() {
+      if (!$("meeting-dialog").open) return;
+      meetingGeneration++;
+      meetingPreviewCache.clear();
+      meetingTrackCache.clear();
+      clearChart();
+      $("meeting-results").replaceChildren();
+      $("meeting-status").textContent = "";
+      $("meeting-run").disabled = false;
+      renderPreferredPreview();
+    },
     disposeMeeting: () => {
       clearInterval(timer);
       meetingGeneration++;

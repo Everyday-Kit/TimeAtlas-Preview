@@ -26,7 +26,6 @@
   font-size: clamp(32px, 11cqi, 42px);
 }
 .atlas-compact .atlas-home {
-  line-height: 1.25;
   margin-top: 2px;
 }
 .atlas-compact .atlas-city h2 {
@@ -53,7 +52,6 @@
   }
 }
 
-.atlas-landmark,
 .atlas-compact .atlas-card-top {
   text-shadow:
     -1px -1px 0 rgb(var(--atlas-card-rgb)),
@@ -88,18 +86,17 @@
   }
   .atlas-card-top {
     transition:
+      translate var(--swipe-motion, 0s),
       column-gap var(--view-motion),
       text-shadow var(--period-motion);
   }
-  .atlas-action-group {
-    transition: font-size var(--view-motion);
-  }
   .atlas-card-actions {
-    transition: column-gap var(--view-motion);
+    transition:
+      translate var(--swipe-motion, 0s),
+      column-gap var(--view-motion);
   }
   .atlas-solar {
     transition:
-      height var(--view-motion),
       padding-top var(--view-motion);
   }
   .atlas-time,
@@ -116,6 +113,7 @@
   .atlas-sky {
     transition:
       opacity var(--view-motion),
+      translate var(--swipe-motion, 0s),
       bottom var(--view-motion);
   }
   #compact {

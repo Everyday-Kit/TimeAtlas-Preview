@@ -1,3 +1,7 @@
+import "../styles/atlas/astro-tabs.css";
+import skyCSS from "../styles/atlas/altitude-chart.css?url";
+import { toolStyle } from "../services/tool-style";
+import { cardColor, cardInk } from "../domain/card-color";
 import type { SkyDialogPorts } from "./sky-dialog";
 import { diskIcon, drawDisk, civilTimeNote, solarTime } from "./sky-labels";
 import type { RenderScheduler } from "../services/render-scheduler";
@@ -39,6 +43,7 @@ export interface CardRef {
   site?: AtlasAstro.ObserverInput;
 }
 type SkyPorts = SkyDialogPorts & {
+  moving: () => boolean;
   scheduler: RenderScheduler;
   getCards: () => CardRef[];
 };
@@ -64,7 +69,9 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       $("sky-context").textContent = t("Loading…", "正在加载…");
       ports.openDialog("sky-dialog");
       try {
-        const module = await import("./sky-dialog");
+        const module = (
+          await Promise.all([import("./sky-dialog"), toolStyle(skyCSS)])
+        )[0];
         if (signal.aborted || !$("sky-dialog").open) return;
         dialog ??= module.mountSkyDialog(signal, { ...ports, point });
       } catch {
@@ -79,6 +86,14 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
   }
   const cardGrid = $("cards");
 
+  let wasLive = state.live;
+  scheduler.subscribe((settled) => {
+    cardGrid.classList.toggle(
+      "blend-colors",
+      settled && !ports.moving() && (!state.live || !wasLive),
+    );
+    wasLive = state.live;
+  });
   const darkSky = matchMedia("(prefers-color-scheme: dark)");
   function point(c: Clock) {
     return getPoint()?.id === c.id && state.home === c.id ? getPoint()! : c;
@@ -286,9 +301,9 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
     ref.eventLang = zh();
     const missing =
       e.state === "always-above"
-        ? t("Polar day", "极昼")
+        ? t("Polar Day", "极昼")
         : e.state === "always-below"
-          ? t("Polar night", "极夜")
+          ? t("Polar Night", "极夜")
           : t("No crossing today", "当日无此事件");
     const note = state.dst ? "" : " · " + civilTimeNote();
     function fill(row: HTMLElement, label: string, at: number | null) {
@@ -297,7 +312,7 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       row.title = label + " · " + (at === null ? missing : time) + note;
       row.setAttribute(
         "aria-label",
-        row.title + t(" · Sun & Moon details", " · 日月详情"),
+        row.title + t(" · Sun & Moon Details", " · 日月详情"),
       );
     }
     fill(solar.querySelectorAll("button")[0]!, t("Sunrise", "日出"), e.rise);
@@ -329,14 +344,21 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       return;
     }
     const { phase, pos } = drawPhase(ref, ms, site);
+    const bg = cardColor(ms, site, dark);
+    if (bg) {
+      a.style.setProperty("--atlas-card-rgb", bg.join(","));
+      a.dataset.colored = "true";
+      a.style.color = "rgb(" + cardInk(bg).join(",") + ")";
+    }
     if (!pos) return;
     drawObjects(ref, pos, phase);
     const tone = AtlasSky.palette(pos.sun.alt, pos.motion, dark);
     const color = (rgb: number[]) => "rgb(" + rgb.join(",") + ")";
     a.dataset.solar = "true";
-    a.style.setProperty("--atlas-card-rgb", tone.bg.join(","));
-    a.style.color = color(tone.ink);
-    a.style.borderColor = color(tone.line);
+    if (!bg) {
+      a.style.setProperty("--atlas-card-rgb", tone.bg.join(","));
+      a.style.color = color(tone.ink);
+    }
     a.style.setProperty("--sky-cloud", String(0.18 + 0.45 * tone.twilight));
   }
   window.addEventListener("atlas-astronomy", queueSky, { signal });

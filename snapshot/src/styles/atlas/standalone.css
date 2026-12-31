@@ -26,8 +26,8 @@
   font-size: 14px;
 }
 .atlas-standalone .control {
-  height: 40px;
-  min-width: 40px;
+  height: var(--button-height-toolbar);
+  min-width: var(--button-height-toolbar);
   padding: 0 10px;
 }
 @media (min-width: 701px) {
@@ -116,12 +116,6 @@
     flex-wrap: wrap;
     width: 100%;
     gap: 8px;
-  }
-  .atlas-actions .atlas-btn {
-    flex: 0 0 44px;
-    width: 44px;
-    min-width: 0;
-    height: 44px;
   }
   .atlas-head {
     align-items: stretch;

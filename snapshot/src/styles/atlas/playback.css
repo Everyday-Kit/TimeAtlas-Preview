@@ -1,7 +1,7 @@
 /* Keep the central playback control centered, even on narrow displays. */
 .atlas-ruler-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px minmax(
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--button-height-normal) minmax(
       0,
       1fr
     ) minmax(0, 1fr);
@@ -17,7 +17,7 @@
 .atlas-ruler-controls #play-time {
   display: grid;
   place-items: center;
-  min-height: 32px;
+  min-height: var(--button-height-normal);
   padding: 4px;
 }
 /* Playback changes the icon, not the button palette. */
@@ -34,7 +34,7 @@
 }
 @media (max-width: 360px) {
   .atlas-ruler-controls {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px minmax(
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--button-height-normal) minmax(
         0,
         1fr
       ) minmax(0, 1fr);

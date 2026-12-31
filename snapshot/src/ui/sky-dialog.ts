@@ -1,8 +1,11 @@
+import { pair, renderSun } from "./sky-overview";
 import { pathChart } from "./path-chart";
+import { showDialogStatus } from "./dialogs";
 import * as E from "../domain/engine";
 import type { Clock } from "../domain/types";
 import * as AtlasAstro from "../domain/astronomy";
-import { $, t, zh } from "./dom";
+import { $, svg, t, zh } from "./dom";
+import { compactDateText } from "../domain/preferences";
 import * as AtlasSky from "../domain/sky";
 import * as G from "../domain/planner";
 import type { Ports } from "./ports";
@@ -53,7 +56,6 @@ export function mountSkyDialog(
     point,
   }: DialogPorts,
 ) {
-  const M = E.MIN;
   const { renderAltitudeChart, resetChart } = mountAltitudeChart(signal, {
     state,
     clockLabel,
@@ -67,7 +69,8 @@ export function mountSkyDialog(
   tabs.className = "astro-tabs";
   tabs.setAttribute("role", "group");
   panel.id = "astro-panel";
-  $("sky-altitude-section").before(tabs, panel);
+  $("sky-date").before(tabs);
+  $("sky-altitude-section").before(panel);
   let preview: number | undefined,
     tab = 0,
     chartKey = "",
@@ -120,7 +123,7 @@ export function mountSkyDialog(
       $("sky-dialog").classList.toggle("annual-view", tab === 2);
       if (tab === 2) {
         const token = lifetime.signal;
-        panel.textContent = t("Loading…", "正在加载…");
+        showDialogStatus(panel);
         import("./annual-chart")
           .then(({ annualChart }) => {
             if (!token.aborted)
@@ -134,6 +137,7 @@ export function mountSkyDialog(
                   preview = at;
                   tab = 0;
                   skyDetails();
+                  $("sky-dialog").querySelector<HTMLElement>(".atlas-dialog-body")!.scrollTop = 0;
                 },
                 token,
               );
@@ -165,13 +169,12 @@ export function mountSkyDialog(
     const c = detailCity,
       site = point(c),
       ms = preview ?? instant(),
-      list = $("sky-events"),
       summary = $("sky-summary");
     const info = $("sky-context"),
       date = $("sky-date"),
       loc = $("sky-location");
     $("sky-title").textContent = name(c) + t(" · Sun & Moon", " · 日月详情");
-    list.replaceChildren();
+    $("sky-sun").hidden = $("sky-moon").hidden = true;
     $("sky-moon-events").replaceChildren();
     summary.replaceChildren();
     loc.hidden = true;
@@ -215,6 +218,7 @@ export function mountSkyDialog(
     const fraction = document.createElement("span");
     fraction.textContent =
       t("", "亮面 ") + (phase.light * 100).toFixed(1) + t("% illuminated", "%");
+    $("sky-moon").hidden = false;
     summary.append(icon, label, fraction);
     loc.hidden =
       sharedView ||
@@ -225,8 +229,8 @@ export function mountSkyDialog(
       E.canonical(c.zone) !== canon;
     $("sky-locate").textContent =
       getPoint() === site
-        ? t("Stop using location", "停止使用定位")
-        : t("Use my location", "使用我的位置");
+        ? t("Stop Using Location", "停止使用定位")
+        : t("Use My Location", "使用我的位置");
     $("sky-privacy").textContent = t(
       "For this home clock only. Coordinates stay in this tab and are never shared.",
       "仅用于当前主时钟。坐标只保留在此页面，不会随链接分享。",
@@ -250,47 +254,11 @@ export function mountSkyDialog(
         at === null
           ? t("No crossing", "当日无此事件")
           : solarTime(at, c, clockLabel);
-      const add = (title: string, value: string) => {
-        const term = document.createElement("dt"),
-          data = document.createElement("dd");
-        term.textContent = title;
-        data.textContent = value;
-        list.append(term, data);
-      };
-      if (e.state !== "crossing")
-        add(
-          t("Sun", "太阳"),
-          e.state === "always-above"
-            ? t("Polar day", "极昼")
-            : t("Polar night", "极夜"),
-        );
+      $("sky-sun").hidden = false;
+      renderSun(e, A.lightTimes(day, site), eventTime);
       const lunar = A.lunar(day, site);
-      for (const [title, at] of [
-        [t("Moonrise", "月升"), lunar.rise],
-        [t("Moonset", "月落"), lunar.set],
-      ] as const) {
-        const term = document.createElement("dt"),
-          data = document.createElement("dd");
-        term.textContent = title;
-        data.textContent = eventTime(at);
-        $("sky-moon-events").append(term, data);
-      }
-      add(t("Civil dawn", "民用晨光始"), eventTime(e.dawn));
-      add(t("Sunrise", "日出"), eventTime(e.rise));
-      add(
-        t("Solar noon", "太阳正午"),
-        e.noon === null ? "—" : eventTime(e.noon),
-      );
-      add(t("Sunset", "日落"), eventTime(e.set));
-      add(t("Civil dusk", "民用昏影终"), eventTime(e.dusk));
-      const minutes = Math.round(e.duration / M);
-      add(
-        t("Daylight", "白昼时长"),
-        Math.floor(minutes / 60) +
-          t(" h ", " 小时 ") +
-          (minutes % 60) +
-          t(" min", " 分钟"),
-      );
+      pair($("sky-moon-events"), t("Moonrise", "月升"), eventTime(lunar.rise), { moon: true, rise: true });
+      pair($("sky-moon-events"), t("Moonset", "月落"), eventTime(lunar.set), { moon: true, rise: false });
       notes.push(
         site === getPoint()
           ? t("Using your device location.", "使用设备定位。")
@@ -302,6 +270,34 @@ export function mountSkyDialog(
           "按标准地平线估算，实际可见性受地形、海拔和天气影响。",
         ),
       );
+    }
+    if (tab === 0 || !has) {
+      // The dialog's selected instant, not today's wall clock, determines
+      // the next event. Display its actual civil time for this clock.
+      for (const [angle, title] of [
+        [0, t("Next New Moon", "下一新月")],
+        [180, t("Next Full Moon", "下一满月")],
+      ] as const) {
+        const at = A.nextMoonPhase(ms, angle);
+        let value = "—";
+        if (at !== null) {
+          const p = E.local(Math.round(at / E.MIN) * E.MIN, c, true);
+          value = (p.year === local.year ? compactDateText(p, local.year, zh()) : dateText(p)) + " · " + clockLabel(p);
+        }
+        const glyph = svg("svg", {
+          class: "rise-set-icon",
+          viewBox: "0 0 24 24",
+          "aria-hidden": "true",
+        });
+        glyph.append(svg("circle", {
+          cx: 12, cy: 12, r: 8,
+          fill: angle === 0 ? "var(--ink)" : "var(--paper)",
+          stroke: "var(--ink)", "stroke-width": 1.5,
+        }));
+        const row = pair($("sky-moon-events"), title, value, glyph);
+        row.classList.add("moon-phase-event");
+        row.dataset.phase = String(angle);
+      }
     }
     if (!state.dst && !Number.isInteger(c.fixedOffset))
       notes.unshift(civilTimeNote());

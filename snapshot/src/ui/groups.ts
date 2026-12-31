@@ -34,13 +34,9 @@ export function mountGroups(
       : t("Show Groups", "显示分组");
     $("groups-toggle").title = label;
     $("groups-toggle").setAttribute("aria-label", label);
-    for (const [id, en, cn] of [
-      ["profiles-open", "City Details", "城市设置"],
-      ["meeting-open", "Plan Meeting", "会议规划"],
-    ] as const) {
-      $(id).title = t(en, cn);
-      $(id).setAttribute("aria-label", t(en, cn));
-    }
+    const meeting = $("meeting-open");
+    meeting.title = t("Plan Meeting", "会议规划");
+    meeting.setAttribute("aria-label", meeting.title);
   }
   $("groups-toggle").onclick = () => {
     if (lockedShare) return;

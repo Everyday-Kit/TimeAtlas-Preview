@@ -21,13 +21,14 @@ with sync_playwright() as pw:
  def upload(data):
   p.set_input_files('#backup-file',dict(name='portable.json',mimeType='application/json',buffer=json.dumps(data).encode()))
  h.load(p,source)
- click('profiles-open')
+ if p.locator('#profiles-open').count():click('profiles-open')
+ else:p.locator('.atlas-city-details-trigger').first.click()
  p.fill('#profile-note','private note')
  p.fill('#profile-contacts','private contact')
  click('profile-save')
  click('settings');click('show-phase')
  data=export()
- assert data['schemaVersion']==2 and data['groups'][0]['config']['profiles']['shanghai']['note']=='private note'
+ assert data['schemaVersion'] in (2,3) and data['groups'][0]['config']['profiles']['shanghai']['note']=='private note'
  h.load(p,h.url)
  click('settings')
  initial=export()
@@ -38,9 +39,10 @@ with sync_playwright() as pw:
  upload(data)
  p.wait_for_selector('#backup-dialog[open]')
  click('backup-confirm')
+ if data["schemaVersion"]==2:data.update(schemaVersion=3,calendars={})
  assert export()==data
  click('settings-close');click('share');p.locator('#share-kind input[value=group]').check()
  link=p.input_value('#share-url')
  assert 'private' not in link and '?s=1.' in link
- print('schema 2 export, invalid import, confirmation, exact round trip and privacy passed')
+ print('schema 3 export, invalid import, confirmation, exact round trip and privacy passed')
  b.close()

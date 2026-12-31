@@ -100,6 +100,40 @@ export function createActions(state: State, options: SessionOptions) {
     },
     setCities,
     reorder,
+    saveCard(
+      group: string,
+      original: string,
+      id: string,
+      mode: Config["homeMode"] | null,
+      profile: Profile,
+      calendar?: import("../domain/calendar").Calendar,
+    ) {
+      if (locked || state.activeGroup !== group || !hasCity(id)) return false;
+      if (mode !== null) {
+        if (
+          original !== state.home ||
+          (mode === "browser" && browserHomeId(id) !== id)
+        )
+          return false;
+        // Promoting a listed city to home removes its previous occurrence.
+        state.home = id;
+        state.homeMode = mode;
+        normalizeCities(state, hasCity);
+      } else {
+        const index = state.others.indexOf(original);
+        if (
+          index < 0 ||
+          id === state.home ||
+          (original !== id && state.others.includes(id))
+        )
+          return false;
+        state.others[index] = id;
+      }
+      state.profiles[id] = profile;
+      if (calendar) (state.calendars ??= {})[id] = calendar;
+      persist();
+      return true;
+    },
     profile(id: string, profile: Profile) {
       if (locked || !hasCity(id)) return;
       state.profiles[id] = profile;

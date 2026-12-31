@@ -23,19 +23,56 @@ export function mountDatePicker({
   const M = E.MIN;
   let dateCity: Clock | null = null,
     dateChoices: number[] = [];
-  function openDate(c: Clock) {
+  type Editor = {
+    value: string;
+    at?: number;
+    choices: (value: string) => number[];
+    offset: (at: number) => number;
+    accept: (ms: number) => void;
+    today: string;
+  };
+  let editor: Editor | undefined;
+  const days = document.createElement("div");
+  days.className = "duration-actions";
+  $("date-value").after(days);
+  function openDate(c: Clock, custom?: Editor) {
     if (lockedShare) return;
-    finishMotion();
+    editor = custom;
+    days.replaceChildren();
+    if (!custom) finishMotion();
+    else
+      [
+        t("Yesterday", "昨天"),
+        t("Today", "今天"),
+        t("Tomorrow", "明天"),
+      ].forEach((label, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "atlas-btn";
+        b.textContent = label;
+        b.onclick = () => {
+          $("date-value").value =
+            new Date(Date.parse(custom.today) + (i - 1) * E.DAY)
+              .toISOString()
+              .slice(0, 10) + ($("date-value").value.slice(10) || "T00:00");
+          refreshDate();
+        };
+        days.append(b);
+      });
     dateCity = c;
     $("date-title").textContent = name(c);
-    $("date-value").value = E.inputValue(E.local(instant(), c, state.dst));
+    $("date-value").value =
+      custom?.value ?? E.inputValue(E.local(instant(), c, state.dst));
     refreshDate();
     openDialog("date-dialog");
   }
   function refreshDate() {
     if (!dateCity) return;
     const p = E.parseInput($("date-value").value);
-    dateChoices = p ? E.fromWall(p, dateCity, state.dst) : [];
+    dateChoices = p
+      ? (editor?.choices($("date-value").value) ??
+        E.fromWall(p, dateCity, state.dst))
+      : [];
     const error = $("date-error"),
       overlap = $("overlap-field"),
       select = $("overlap-choice");
@@ -57,13 +94,25 @@ export function mountDatePicker({
       const o = document.createElement("option");
       o.value = String(ms);
       o.textContent =
-        "UTC" + E.offsetLabel(E.effective(ms, dateCity, state.dst));
+        "UTC" +
+        E.offsetLabel(
+          editor?.offset(ms) ?? E.effective(ms, dateCity, state.dst),
+        );
       select.append(o);
     }
-    if (dateChoices.includes(+prior)) select.value = prior;
+    if (editor && dateChoices.length > 1) {
+      select.prepend(
+        new Option(t("Choose earlier or later", "选择较早或较晚时刻"), ""),
+      );
+      select.value = String(dateChoices.find((at) => at === editor?.at) ?? "");
+      $("date-apply").disabled = !select.value;
+    } else if (dateChoices.includes(+prior)) select.value = prior;
     else if (dateChoices.includes(Math.floor(instant() / M) * M))
       select.value = String(Math.floor(instant() / M) * M);
   }
+  $("overlap-choice").onchange = () => {
+    $("date-apply").disabled = !$("overlap-choice").value;
+  };
   $("date-value").oninput = refreshDate;
   $("date-close").onclick = () => $("date-dialog").close();
   $("date-apply").onclick = () => {
@@ -73,7 +122,8 @@ export function mountDatePicker({
         ? dateChoices[0]!
         : Number($("overlap-choice").value);
     if (!dateChoices.includes(ms)) return;
-    selectTime(ms);
+    if (editor) editor.accept(ms);
+    else selectTime(ms);
     $("date-dialog").close();
   };
   function localizeDate() {

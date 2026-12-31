@@ -1,3 +1,4 @@
+import { validateCalendars } from "../domain/calendar";
 import { createActions, normalizeCities } from "./actions";
 import type { ReadView } from "../domain/types";
 import { validInstant } from "../services/time-controller";
@@ -89,6 +90,7 @@ export function createSession(storageStatus: (failed: boolean) => void) {
     live: true,
     instant: Date.now(),
   };
+  let protectCalendar = false;
   let saved: Record<string, unknown> = {};
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(key) || "{}");
@@ -148,6 +150,23 @@ export function createSession(storageStatus: (failed: boolean) => void) {
     state.home = browserHomeId(state.home);
     normalizeCities(state, hasCity);
   }
+  state.calendarVersion = 1;
+  state.calendars = {};
+  if (saved.calendarVersion !== undefined && saved.calendarVersion !== 1) {
+    protectCalendar = true;
+    storageStatus(true);
+  }
+  if (saved.calendarVersion === 1) {
+    try {
+      state.calendars = validateCalendars(
+        saved.calendars,
+        (id) => byId.get(id)?.type === "city",
+      );
+    } catch {
+      protectCalendar = true;
+      storageStatus(true);
+    }
+  }
   let sharedView = false,
     lockedShare: Locked | null = null;
   const params = new URLSearchParams(location.search);
@@ -185,6 +204,7 @@ export function createSession(storageStatus: (failed: boolean) => void) {
       Object.assign(state, cfg, {
         groups: [{ id: "shared", name: "Shared", config: G.snapshot(cfg) }],
         activeGroup: "shared",
+        calendars: {},
         live: x.instant === undefined,
         instant: x.instant ?? Date.now(),
       });
@@ -215,7 +235,9 @@ export function createSession(storageStatus: (failed: boolean) => void) {
       instant,
       locked: !!lockedShare,
       write:
-        shareParam === null ? (json) => localStorage.setItem(key, json) : null,
+        shareParam === null && !protectCalendar
+          ? (json) => localStorage.setItem(key, json)
+          : null,
       storageStatus,
     }),
     cities,

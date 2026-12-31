@@ -14,18 +14,20 @@ export function mapInput(
     canvas.style.touchAction = view.zoom === 1 ? "pan-y" : "none";
     buttons[0]!.disabled = view.zoom >= 8;
     buttons[1]!.disabled = view.zoom === 1;
-    buttons[2]!.textContent = view.zoom + "× ↺";
+    buttons[2]!.title = t("Reset View", "重置视图") + " · " + view.zoom + "×";
+    buttons[2]!.setAttribute("aria-description", t("Current Zoom: ", "当前缩放：") + view.zoom + "×");
     request();
   }
   function labels() {
     [
-      t("Zoom in", "放大"),
-      t("Zoom out", "缩小"),
-      t("Reset map", "重置地图"),
+      t("Zoom In", "放大"),
+      t("Zoom Out", "缩小"),
+      t("Reset View", "重置视图"),
     ].forEach((label, i) => {
       buttons[i]!.setAttribute("aria-label", label);
-      buttons[i]!.title = label;
+      buttons[i]!.title = i === 2 ? label + " · " + view.zoom + "×" : label;
     });
+    buttons[2]!.setAttribute("aria-description", t("Current Zoom: ", "当前缩放：") + view.zoom + "×");
   }
   function zoom(f: number) {
     view.move(0, 0, view.zoom * f);

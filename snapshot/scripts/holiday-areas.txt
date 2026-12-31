@@ -1,0 +1,103 @@
+US-AS pago-pago
+US-HI honolulu
+US-AK anchorage
+US-CA los-angeles san-francisco
+US-CO denver
+US-IL chicago
+US-NY new-york
+US-WA seattle
+US-MA boston
+US-DC washington
+US-TX houston
+US-FL miami
+US-AZ phoenix
+US-NV las-vegas
+CA-BC vancouver
+CA-ON toronto
+CA-NS halifax
+CA-NL st-johns
+CA-QC montreal
+CA-AB calgary
+MX mexico-city
+CO bogota
+BR-SP sao-paulo
+BR-RJ rio
+BR-PE noronha
+AR buenos-aires
+PT lisbon
+PT-20 azores
+GB-ENG london
+GB-SCT
+GB-WLS
+IS reykjavik
+FR paris
+DE-BE berlin
+PL krakow warsaw
+IT-MI milan
+IT-RM rome
+EG cairo
+ZA johannesburg cape-town
+TR istanbul
+RU moscow
+IR tehran
+AE dubai
+AF kabul
+PK karachi
+IN-DL new-delhi
+IN-MH mumbai
+NP kathmandu
+BD dhaka
+MM yangon
+TH bangkok
+SG singapore
+HK hong-kong
+CN beijing shanghai guangzhou shenzhen chengdu chongqing
+TW taipei
+JP tokyo osaka
+KR seoul
+AU-WA perth eucla
+AU-SA adelaide
+AU-NT darwin
+AU-NSW sydney lord-howe
+AU-QLD brisbane
+AU-VIC melbourne
+NC noumea
+NZ-AUK auckland
+NZ-CIT chatham
+WS apia
+KI kiritimati
+PE lima
+CL santiago
+VE caracas
+ES-MD madrid
+NL amsterdam
+CH-ZH zurich
+AT vienna
+BE brussels
+SE stockholm
+NO oslo
+DK copenhagen
+FI helsinki
+IE dublin
+GR athens
+CZ prague
+HU budapest
+UA kyiv
+MO macau
+MY-14 kuala-lumpur
+ID jakarta
+PH manila
+VN ho-chi-minh
+LK colombo
+SA riyadh
+QA doha
+IL jerusalem
+KE nairobi
+NG lagos
+MA casablanca
+GH accra
+PF marquesas
+FJ suva
+PG port-moresby
+GE tbilisi
+KZ almaty

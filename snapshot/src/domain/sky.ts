@@ -128,3 +128,4 @@ function project(body: { apparent: number; az: number }, kind = "sun") {
   };
 }
 export { project, disk, phaseLabel, palette, contrast, smooth };
+export {lab,rgb,mix}
